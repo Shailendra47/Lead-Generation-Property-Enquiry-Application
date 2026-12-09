@@ -36,12 +36,22 @@ const legacySuccessPopup = document.getElementById("successPopup");
 if (legacySuccessPopup) legacySuccessPopup.remove();
 document.querySelectorAll(".popup-overlay:not(.alert-overlay)").forEach((el) => el.remove());
 
+// Ensure WhatsApp consent checkbox is unchecked by default
+function resetOptInCheckbox() {
+  const optIn = document.getElementById("whatsapp_opt_in");
+  if (optIn) optIn.checked = false;
+}
+resetOptInCheckbox();
+window.addEventListener("pageshow", resetOptInCheckbox);
+
 function hideErrorPopup() {
   if (errorPopup) errorPopup.hidden = true;
   if (fieldToFocusAfterError) fieldToFocusAfterError.focus();
 }
 const errorRetryBtn = document.getElementById("errorRetry");
 if (errorRetryBtn) errorRetryBtn.addEventListener("click", hideErrorPopup);
+const errorCloseBtn = document.getElementById("errorClose");
+if (errorCloseBtn) errorCloseBtn.addEventListener("click", hideErrorPopup);
 if (errorPopup) {
   errorPopup.addEventListener("click", (e) => { if (e.target === errorPopup) hideErrorPopup(); });
 }
@@ -191,7 +201,7 @@ form.addEventListener("submit", async (e) => {
   delete payload.country_code;
 
   const optInEl = form.elements.namedItem("whatsapp_opt_in") || document.getElementById("whatsapp_opt_in");
-  payload.whatsapp_opt_in = optInEl ? Boolean(optInEl.checked) : true;
+  payload.whatsapp_opt_in = optInEl ? Boolean(optInEl.checked) : false;
 
   submitBtn.disabled = true;
   submitBtn.textContent = "Submitting...";
@@ -244,8 +254,7 @@ form.addEventListener("submit", async (e) => {
         submitBtn.style.background = "";
         submitBtn.style.color = "";
         submitBtn.onclick = null;
-        const optIn = document.getElementById("whatsapp_opt_in");
-        if (optIn) optIn.checked = true;
+        resetOptInCheckbox();
       }, 7000);
       return;
     } else if (res.status === 422) {

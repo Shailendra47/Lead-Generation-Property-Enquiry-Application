@@ -530,6 +530,9 @@
   </div>
 
   <script>
+    // Always clear temporary login pass on login page load
+    sessionStorage.removeItem("just_logged_in");
+
     const form = document.getElementById("loginForm");
     const btn = document.getElementById("loginBtn");
     const err = document.getElementById("loginError");
@@ -573,10 +576,14 @@
         });
 
         if (res.ok) {
-          window.location.assign("/admin");
+          sessionStorage.setItem("just_logged_in", "true");
+          const returnHash = sessionStorage.getItem("admin_return_hash") || "";
+          sessionStorage.removeItem("admin_return_hash");
+          window.location.assign("/admin" + returnHash);
           return;
         }
 
+        sessionStorage.removeItem("just_logged_in");
         const data = await res.json().catch(() => ({}));
         errMsg.textContent = res.status === 503
           ? (data.detail || "Admin login is not configured yet.")

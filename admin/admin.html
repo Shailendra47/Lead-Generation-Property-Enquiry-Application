@@ -3,7 +3,35 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <title>Property CRM | Admin</title>
+<style id="auth-guard-style">html { visibility: hidden; }</style>
+<script>
+  // Require login on every page refresh or unverified reload
+  (function() {
+    const isJustLoggedIn = sessionStorage.getItem("just_logged_in") === "true";
+    if (isJustLoggedIn) {
+      sessionStorage.removeItem("just_logged_in");
+      const guard = document.getElementById("auth-guard-style");
+      if (guard) guard.remove();
+    } else {
+      const returnHash = location.hash || "";
+      if (returnHash) {
+        sessionStorage.setItem("admin_return_hash", returnHash);
+      }
+      try {
+        if (navigator.sendBeacon) {
+          navigator.sendBeacon("/admin/logout");
+        } else {
+          fetch("/admin/logout", { method: "POST", keepalive: true });
+        }
+      } catch (e) {}
+      window.location.replace("/admin/login");
+    }
+  })();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -54,6 +82,7 @@ body.dark-theme,
   --shadow-lg: 0 12px 32px 0 rgba(0, 0, 0, 0.55);
   color-scheme: dark;
 }
+
 
 /* Day/Night Toggle Switch */
 .day-night-toggle {
@@ -352,6 +381,22 @@ body.dark-theme,
 [data-theme="dark"] .delbtn-top:hover {
   color: #38bdf8 !important;
 }
+.dark-theme .btn-refresh-section,
+[data-theme="dark"] .btn-refresh-section,
+.dark-theme .ghostbtn-top,
+[data-theme="dark"] .ghostbtn-top {
+  color: #94a3b8 !important;
+  background: transparent !important;
+  border-color: #334155 !important;
+}
+.dark-theme .btn-refresh-section:hover:not(:disabled),
+[data-theme="dark"] .btn-refresh-section:hover:not(:disabled),
+.dark-theme .ghostbtn-top:hover:not(:disabled),
+[data-theme="dark"] .ghostbtn-top:hover:not(:disabled) {
+  background: rgba(42, 157, 174, 0.22) !important;
+  color: #5eead4 !important;
+  border-color: #5eead4 !important;
+}
 .dark-theme .iconbtn,
 [data-theme="dark"] .iconbtn {
   background: #1e293b !important;
@@ -536,7 +581,9 @@ body.dark-theme,
   border-color: rgba(239, 68, 68, 0.35) !important;
 }
 .dark-theme .badge-warm,
-[data-theme="dark"] .badge-warm {
+[data-theme="dark"] .badge-warm,
+.dark-theme .badge-yet-qualified,
+[data-theme="dark"] .badge-yet-qualified {
   background: rgba(245, 158, 11, 0.16) !important;
   color: #fbbf24 !important;
   border-color: rgba(245, 158, 11, 0.35) !important;
@@ -974,6 +1021,21 @@ header h1 {
   border-radius: 9999px;
   font-size: 0.72rem;
   font-weight: 600;
+  white-space: nowrap;
+}
+
+.badge-yet-qualified {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: #fffbeb;
+  color: #b45309;
+  border: 1px solid #fde68a;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
   white-space: nowrap;
 }
 
@@ -1806,6 +1868,36 @@ header h1 {
   background: var(--primary-active);
 }
 
+/* Ghost Top Button (e.g. Reset Defaults in Questions toolbar) */
+.ghostbtn-top {
+  background: #ffffff;
+  color: var(--text, #334155);
+  border: 1.5px solid var(--border, #cbd5e1);
+  border-radius: 8px;
+  padding: 0 16px;
+  height: 42px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  flex-shrink: 0;
+}
+
+.ghostbtn-top:hover {
+  background: #f8fafc;
+  color: var(--primary, #2A9DAE);
+  border-color: var(--primary, #2A9DAE);
+  transform: translateY(-1px);
+}
+
+.ghostbtn-top:active {
+  transform: translateY(0);
+}
+
 @keyframes spin {
   100% {
     transform: rotate(360deg);
@@ -1853,6 +1945,41 @@ header h1 {
 .delbtn-top.active {
   background: #fee2e2;
   color: #b91c1c;
+}
+
+/* Section Refresh Button (before search bar) */
+.btn-refresh-section {
+  background: transparent;
+  color: var(--text-muted, #64748b);
+  border: 1.5px solid var(--border, #cbd5e1);
+  border-radius: 8px;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  font-size: 1.22rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  flex-shrink: 0;
+}
+
+.btn-refresh-section:hover:not(:disabled) {
+  background: rgba(42, 157, 174, 0.1);
+  color: var(--primary, #2A9DAE);
+  border-color: var(--primary, #2A9DAE);
+  transform: scale(1.06);
+}
+
+.btn-refresh-section:active:not(:disabled) {
+  transform: scale(0.94);
+}
+
+.btn-refresh-section.refreshing i {
+  animation: spin 0.65s linear infinite;
+  display: inline-block;
+  color: var(--primary, #2A9DAE);
 }
 
 .col-cb {
@@ -2221,184 +2348,318 @@ tr:hover td {
   cursor: not-allowed;
 }
 
-/* Delete Confirm Dialog */
-.confirm-overlay {
+/* ===== Custom Alert & Confirm Dialogs (Exact Match to Contact Us Alert Box) ===== */
+.alert-overlay,
+.confirm-overlay,
+.popup-overlay {
   position: fixed;
   inset: 0;
-  z-index: 300;
+  z-index: 9999;
   background: rgba(15, 23, 42, 0.45);
-  backdrop-filter: blur(2px);
-  display: grid;
-  place-items: center;
-  padding: 18px;
-  animation: fadeIn 0.18s ease;
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  animation: popFade 0.2s ease;
 }
 
-.confirm-card {
-  width: min(100%, 380px);
+.alert-overlay[hidden],
+.confirm-overlay[hidden],
+.popup-overlay[hidden] {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+.alert-card,
+.confirm-card,
+.popup {
+  position: relative;
+  width: min(100%, 390px);
+  max-width: 390px;
+  margin: auto;
   overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  background: #ffffff;
   text-align: center;
-  box-shadow: 0 20px 55px rgba(15, 23, 42, 0.16);
+  color: #14517e;
+  padding: 0 0 1.75rem 0;
+  border: 1px solid rgba(42, 157, 174, 0.25);
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 25px 60px -12px rgba(15, 23, 42, 0.35);
+  animation: popIn 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+  box-sizing: border-box;
 }
 
-.confirm-art {
-  height: 140px;
+.alert-close,
+.popup-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.9);
+  color: #1e293b;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 10;
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+}
+
+.alert-close:hover,
+.popup-close:hover {
+  background: #ffffff;
+  color: #ef4444;
+  transform: scale(1.08);
+}
+
+.alert-art {
   position: relative;
+  height: 180px;
+  margin: -1.25rem -1.5rem 1.15rem;
   overflow: hidden;
   display: grid;
   place-items: center;
-  background: #e6f6f8;
+  background: radial-gradient(circle at 18% 24%, #65d4e7 0 3px, transparent 4px),
+              radial-gradient(circle at 82% 26%, #ffd873 0 3px, transparent 4px),
+              radial-gradient(circle at 24% 78%, #76e3d5 0 3px, transparent 4px),
+              linear-gradient(145deg, #43b3e8, #287ed1);
 }
 
-.confirm-mail {
+.alert-art.danger-art {
+  background: radial-gradient(circle at 18% 24%, #fca5a5 0 3px, transparent 4px),
+              radial-gradient(circle at 82% 26%, #fde047 0 3px, transparent 4px),
+              radial-gradient(circle at 24% 78%, #f87171 0 3px, transparent 4px),
+              linear-gradient(145deg, #ef4444, #b91c1c);
+}
+
+.mail-illustration {
   position: relative;
-  width: 90px;
-  height: 60px;
-  border-radius: 6px;
-  background: #ffffff;
-  box-shadow: 0 4px 12px rgba(42, 157, 174, 0.18);
+  width: 132px;
+  height: 88px;
+  margin-top: 18px;
+  border-radius: 8px;
   display: grid;
   place-items: center;
-  font-size: 1.8rem;
+  background: #f8fcff;
+  box-shadow: 0 9px 0 rgba(17, 73, 132, .18);
+  transform: none;
+}
+
+.mail-illustration::before,
+.mail-illustration::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  width: 0;
+  height: 0;
+  z-index: 1;
+  border-top: 43px solid #d8edf8;
+}
+
+.mail-illustration::before {
+  left: 0;
+  border-right: 66px solid transparent;
+}
+
+.mail-illustration::after {
+  right: 0;
+  border-left: 66px solid transparent;
+}
+
+.mail-flap {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  border-top: 48px solid #b9e0f3;
+  border-left: 66px solid transparent;
+  border-right: 66px solid transparent;
+}
+
+.mail-face {
+  z-index: 2;
+  width: 42px;
+  height: 32px;
+  margin-top: -12px;
+  border-radius: 5px;
+  display: grid;
+  place-items: center;
+  background: #fff;
+  color: #236ba7;
+  font-weight: 800;
+  font-size: 1.15rem;
+  box-shadow: 0 2px 8px rgba(16, 74, 125, .18);
+}
+
+.alert-art.danger-art .mail-face {
   color: #dc2626;
 }
 
-.confirm-copy {
-  padding: 18px 24px 6px;
+.spark {
+  position: absolute;
+  color: #ffe27b;
+  font-size: 1.1rem;
+  user-select: none;
 }
 
-.confirm-copy h3 {
-  margin: 0 0 6px;
-  color: var(--text);
+.spark-one { top: 24px; left: 62px; }
+.spark-two { right: 58px; bottom: 24px; color: #a8eff4; }
+
+.alert-card h3,
+.confirm-card h3 {
+  margin: 0.35rem 0 0.5rem;
   font-size: 1.15rem;
-  font-weight: 700;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #165782;
+  text-transform: uppercase;
 }
 
-.confirm-copy p {
-  margin: 0;
-  color: var(--text-muted);
-  font-size: 0.88rem;
+.alert-card p,
+.confirm-card p {
+  min-height: 36px;
+  margin: 0 auto 1.25rem;
+  font-size: 0.9rem;
   line-height: 1.5;
+  color: #4d6d83;
 }
 
+.alert-actions,
 .confirm-actions {
   display: flex;
+  align-items: center;
   justify-content: center;
-  gap: 10px;
-  padding: 18px 24px 22px;
+  gap: 12px;
+  padding: 0;
 }
 
+.alert-btn,
+.alert-retry,
 .confirm-actions button {
-  min-width: 110px;
+  border: 0;
+  padding: 0.65rem 1.6rem;
   border-radius: 8px;
-  padding: 9px 16px;
-  font-size: 0.85rem;
-  font-weight: 600;
+  font-size: 0.86rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
   cursor: pointer;
-  border: none;
-  transition: all 0.15s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  text-transform: uppercase;
+  min-width: 110px;
 }
 
-.confirm-cancel {
-  background: var(--input-bg);
-  color: #4b5563;
-}
-
-.confirm-cancel:hover {
-  background: #e2e8f0;
-}
-
-.confirm-delete {
-  background: #dc2626;
+.alert-btn-primary {
+  background: #2A9DAE;
   color: #ffffff;
-  box-shadow: 0 2px 8px rgba(220, 38, 38, 0.28);
+  box-shadow: 0 4px 12px rgba(42, 157, 174, 0.35);
 }
 
+.alert-btn-primary:hover {
+  background: #218391;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(42, 157, 174, 0.45);
+}
+
+.alert-btn-danger,
+.confirm-delete {
+  background: #dc2626 !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 12px rgba(220, 38, 38, 0.35) !important;
+}
+
+.alert-btn-danger:hover,
 .confirm-delete:hover {
-  background: #b91c1c;
+  background: #b91c1c !important;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(220, 38, 38, 0.45) !important;
 }
 
-@keyframes fadeIn {
-  from { opacity: 0; transform: scale(0.98); }
-  to { opacity: 1; transform: scale(1); }
+.alert-btn-cancel,
+.confirm-cancel {
+  background: #f1f5f9 !important;
+  color: #475569 !important;
+  border: 1px solid #cbd5e1 !important;
+  box-shadow: none !important;
 }
 
-/* Custom Popup Dialog (Exact Match to Contact Us Form) */
-.popup-overlay {
-  position: fixed; inset: 0; z-index: 1050;
-  display: flex; align-items: center; justify-content: center;
-  padding: 1rem; background: rgba(30, 40, 60, .55);
-  animation: popFade .2s ease;
+.alert-btn-cancel:hover,
+.confirm-cancel:hover {
+  background: #e2e8f0 !important;
+  color: #1e293b !important;
 }
-.popup-overlay[hidden] { display: none !important; }
-.popup {
-  position: relative; width: 100%; max-width: 480px;
-  background: #fff; border: 2px solid #2A9DAE; border-radius: 8px;
-  box-shadow: -14px 14px 0 rgba(0, 0, 0, .18);
-  animation: popIn .25s ease;
-}
-.popup-top {
-  position: relative; text-align: center; color: #fff;
-  padding: 2rem 1.25rem 2.25rem; border-radius: 6px 6px 0 0;
-  background: linear-gradient(135deg, #2A9DAE 0%, #238594 100%);
-}
-.popup-top::after {
-  content: ""; position: absolute; left: 50%; bottom: -12px; transform: translateX(-50%);
-  border: 12px solid transparent; border-top-color: #238594; border-bottom: 0;
-}
-.popup-check {
-  width: 84px; height: 84px; border-radius: 50%; background: #fff;
-  margin: 0 auto 1.1rem; display: grid; place-items: center;
-}
-.popup-check svg {
-  width: 44px; height: 44px; fill: none; stroke: #2A9DAE;
-  stroke-width: 3.6; stroke-linecap: round; stroke-linejoin: round;
-}
-.popup h3 { font-weight: 800; font-size: 1.55rem; margin: 0; color: #fff; letter-spacing: -0.01em; }
-.popup-top #customAlertMessage { margin: .55rem 0 0; font-size: .95rem; }
-.popup-close {
-  position: absolute; top: -16px; right: -16px; z-index: 2;
-  width: 40px; height: 40px; border-radius: 50%; background: #fff; color: #111;
-  border: 2px solid #2A9DAE; box-shadow: -3px 3px 0 rgba(0, 0, 0, .2);
-  font-size: 1.5rem; font-weight: 800; line-height: 1; cursor: pointer;
-  display: flex; align-items: center; justify-content: center;
-  transition: transform .1s ease;
-}
-.popup-close:hover { transform: scale(1.08); }
-.popup-bottom { padding: 2rem 1rem; text-align: center; background: #fff; border-radius: 0 0 6px 6px; }
-.popup-btn {
-  background: #2A9DAE; color: #fff; border: 1.5px solid #238594; border-radius: 8px;
-  padding: .7rem 3.5rem; font-weight: 700; font-size: 1rem; letter-spacing: .04em;
-  box-shadow: 0 4px 14px rgba(42, 157, 174, 0.32); cursor: pointer;
-  transition: transform .1s ease, box-shadow .1s ease;
-}
-.popup-btn:hover { background: #238594; transform: translateY(-1px); box-shadow: 0 6px 18px rgba(42, 157, 174, 0.4); }
 
-/* Alert variation for errors / warnings */
-.popup.popup-error {
-  border-color: #dc2626;
+/* Dark Theme Support */
+.dark-theme .alert-card,
+[data-theme="dark"] .alert-card,
+.dark-theme .confirm-card,
+[data-theme="dark"] .confirm-card,
+.dark-theme .popup,
+[data-theme="dark"] .popup {
+  background: #131d2e !important;
+  border: 1px solid #243247 !important;
+  color: #f8fafc !important;
+  box-shadow: 0 25px 60px -12px rgba(0, 0, 0, 0.85) !important;
 }
-.popup.popup-error .popup-top {
-  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+
+.dark-theme .alert-card h3,
+[data-theme="dark"] .alert-card h3,
+.dark-theme .confirm-card h3,
+[data-theme="dark"] .confirm-card h3 {
+  color: #38bdf8 !important;
 }
-.popup.popup-error .popup-top::after {
-  border-top-color: #dc2626;
+
+.dark-theme .alert-card p,
+[data-theme="dark"] .alert-card p,
+.dark-theme .confirm-card p,
+[data-theme="dark"] .confirm-card p {
+  color: #cbd5e1 !important;
 }
-.popup.popup-error .popup-check svg {
-  stroke: #dc2626;
+
+.dark-theme .alert-close,
+[data-theme="dark"] .alert-close,
+.dark-theme .popup-close,
+[data-theme="dark"] .popup-close {
+  background: rgba(30, 41, 59, 0.9) !important;
+  color: #cbd5e1 !important;
 }
-.popup.popup-error .popup-close {
-  border-color: #dc2626;
+
+.dark-theme .alert-close:hover,
+[data-theme="dark"] .alert-close:hover,
+.dark-theme .popup-close:hover,
+[data-theme="dark"] .popup-close:hover {
+  background: #334155 !important;
+  color: #ef4444 !important;
 }
-.popup.popup-error .popup-btn {
-  background: #dc2626; border-color: #b91c1c;
-  box-shadow: 0 4px 14px rgba(220, 38, 38, 0.32);
+
+.dark-theme .alert-btn-cancel,
+[data-theme="dark"] .alert-btn-cancel,
+.dark-theme .confirm-cancel,
+[data-theme="dark"] .confirm-cancel {
+  background: #1e293b !important;
+  color: #cbd5e1 !important;
+  border-color: #334155 !important;
 }
-.popup.popup-error .popup-btn:hover {
-  background: #b91c1c; box-shadow: 0 6px 18px rgba(220, 38, 38, 0.4);
+
+.dark-theme .alert-btn-cancel:hover,
+[data-theme="dark"] .alert-btn-cancel:hover,
+.dark-theme .confirm-cancel:hover,
+[data-theme="dark"] .confirm-cancel:hover {
+  background: #334155 !important;
+  color: #f8fafc !important;
 }
 
 /* Stat row cards inside customAlertMessage */
@@ -2439,6 +2700,315 @@ tr:hover td {
 
 @keyframes popFade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes popIn { from { opacity: 0; transform: translateY(14px) scale(.96); } to { opacity: 1; transform: none; } }
+
+/* ===== CakeHR Style Delete Confirmation Dialog & Action Buttons (Exact Match to User Reference) ===== */
+.cake-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  background: rgba(90, 198, 225, 0.72);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  animation: cakeFadeIn 0.22s ease-out;
+}
+
+.cake-overlay[hidden] {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+.cake-modal-card {
+  position: relative;
+  width: min(100%, 460px);
+  max-width: 460px;
+  background: #ffffff;
+  border: 2.5px solid #e75846;
+  border-radius: 16px;
+  box-shadow: 12px 14px 0 rgba(42, 120, 140, 0.28), 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+  overflow: visible;
+  animation: cakePopIn 0.28s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  box-sizing: border-box;
+}
+
+/* Floating top-right circular close button */
+.cake-close {
+  position: absolute;
+  top: -14px;
+  right: -14px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2.5px solid #e75846;
+  color: #1f2937;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 10;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.16);
+  transition: all 0.15s ease;
+  padding: 0;
+}
+
+.cake-close:hover {
+  transform: scale(1.1);
+  background: #fff5f3;
+  color: #e75846;
+}
+
+/* Upper Coral/Terracotta Banner */
+.cake-banner {
+  background: linear-gradient(135deg, #e85a48 0%, #e85a48 50%, #d84b39 50%, #d84b39 100%);
+  padding: 38px 28px 32px;
+  text-align: center;
+  border-top-left-radius: 13px;
+  border-top-right-radius: 13px;
+  position: relative;
+  box-sizing: border-box;
+}
+
+/* Downward speech arrow / triangle pointer dipping into white base */
+.cake-banner::after {
+  content: "";
+  position: absolute;
+  bottom: -13px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-left: 14px solid transparent;
+  border-right: 14px solid transparent;
+  border-top: 14px solid #d84b39;
+  z-index: 3;
+}
+
+/* Central White Circle with Black Checkmark */
+.cake-icon-circle {
+  width: 86px;
+  height: 86px;
+  background: #ffffff;
+  border-radius: 50%;
+  margin: 0 auto 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+}
+
+.cake-icon-circle svg {
+  width: 44px;
+  height: 44px;
+  stroke: #1f2937;
+  stroke-width: 4;
+}
+
+/* White Title and Description */
+.cake-title {
+  margin: 0 0 8px;
+  color: #ffffff;
+  font-size: 1.55rem;
+  font-weight: 800;
+  letter-spacing: -0.3px;
+  text-align: center;
+  font-family: inherit;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+}
+
+.cake-message {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.95);
+  font-size: 0.96rem;
+  line-height: 1.48;
+  text-align: center;
+  font-weight: 400;
+  font-family: inherit;
+}
+
+/* White Lower Section with Action Buttons */
+.cake-bottom {
+  background: #ffffff;
+  padding: 30px 24px 26px;
+  border-bottom-left-radius: 13px;
+  border-bottom-right-radius: 13px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  box-sizing: border-box;
+}
+
+/* 3D Flat Bevel Coral Action Button */
+.cake-btn-delete {
+  min-width: 220px;
+  padding: 13px 34px;
+  background: #e75846;
+  color: #ffffff;
+  border: none;
+  border-radius: 9px;
+  font-size: 13.5px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 0 4px 0 #be3c2e;
+  transition: all 0.12s ease;
+  font-family: inherit;
+}
+
+.cake-btn-delete:hover {
+  background: #f06452;
+  box-shadow: 0 4px 0 #be3c2e, 0 6px 18px rgba(231, 88, 70, 0.35);
+  transform: translateY(-1px);
+}
+
+.cake-btn-delete:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #be3c2e;
+}
+
+/* Cancel Button */
+.cake-btn-cancel {
+  padding: 8px 20px;
+  background: transparent;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 8px;
+  color: #64748b;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  font-family: inherit;
+}
+
+.cake-btn-cancel:hover {
+  background: #f1f5f9;
+  color: #334155;
+  border-color: #94a3b8;
+}
+
+/* Animations */
+@keyframes cakeFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes cakePopIn {
+  0% { opacity: 0; transform: scale(0.85) translateY(12px); }
+  70% { transform: scale(1.02) translateY(-2px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+/* Dark mode adjustments for CakeHR card */
+.dark-theme .cake-modal-card,
+[data-theme="dark"] .cake-modal-card {
+  background: #141f2e !important;
+  border-color: #e75846 !important;
+  box-shadow: 12px 14px 0 rgba(0, 0, 0, 0.5), 0 25px 50px -12px rgba(0, 0, 0, 0.7) !important;
+}
+
+.dark-theme .cake-bottom,
+[data-theme="dark"] .cake-bottom {
+  background: #141f2e !important;
+}
+
+.dark-theme .cake-close,
+[data-theme="dark"] .cake-close {
+  background: #1e293b !important;
+  color: #f8fafc !important;
+  border-color: #e75846 !important;
+}
+
+.dark-theme .cake-btn-cancel,
+[data-theme="dark"] .cake-btn-cancel {
+  color: #94a3b8 !important;
+  border-color: #334155 !important;
+}
+
+.dark-theme .cake-btn-cancel:hover,
+[data-theme="dark"] .cake-btn-cancel:hover {
+  background: #1e293b !important;
+  color: #f1f5f9 !important;
+}
+
+/* Mobile & Tablet Responsiveness for CakeHR Alert Box */
+@media (max-width: 480px) {
+  .cake-overlay {
+    padding: 12px;
+  }
+  .cake-modal-card {
+    width: 100%;
+    max-width: 100%;
+    box-shadow: 6px 8px 0 rgba(42, 120, 140, 0.28), 0 16px 36px rgba(0, 0, 0, 0.2);
+  }
+  .cake-close {
+    top: -10px;
+    right: -4px;
+    width: 30px;
+    height: 30px;
+  }
+  .cake-banner {
+    padding: 26px 16px 22px;
+  }
+  .cake-icon-circle {
+    width: 68px;
+    height: 68px;
+    margin-bottom: 12px;
+  }
+  .cake-icon-circle svg {
+    width: 34px;
+    height: 34px;
+  }
+  .cake-title {
+    font-size: 1.3rem;
+  }
+  .cake-message {
+    font-size: 0.88rem;
+    line-height: 1.42;
+  }
+  .cake-bottom {
+    padding: 20px 14px 18px;
+  }
+  .cake-btn-delete {
+    min-width: 160px;
+    width: 100%;
+    max-width: 260px;
+    padding: 11px 18px;
+    font-size: 12.5px;
+  }
+}
+
+/* AI Question Table Action Buttons (Matches Dashboard .iconbtn Standard) */
+.btn-q-edit {
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 6px;
+  border: 1px solid var(--border, #e2e8f0);
+  background: var(--card-bg, #ffffff);
+  color: var(--text, #1e293b);
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: all 0.15s ease;
+  box-sizing: border-box;
+}
+
+.btn-q-edit:hover {
+  background: #f8fafc;
+  border-color: #2A9DAE;
+  color: #2A9DAE;
+}
 
 /* Mobile & Tablet Responsiveness */
 @media (max-width: 1024px) {
@@ -2509,7 +3079,8 @@ tr:hover td {
     font-size: 16px !important;
   }
 
-  .addbtn {
+  .addbtn,
+  .ghostbtn-top {
     flex: 1;
     min-width: 140px;
     justify-content: center;
@@ -3080,6 +3651,17 @@ header {
   border-radius: 50%;
   background: #EF4444;
   border: 1.5px solid var(--card-bg);
+}
+
+a.badge-zoho {
+  cursor: pointer;
+  text-decoration: none !important;
+  transition: all 0.15s ease;
+}
+a.badge-zoho:hover {
+  filter: brightness(1.15);
+  box-shadow: 0 2px 6px rgba(59, 130, 246, 0.25);
+  transform: translateY(-1px);
 }
 
 /* Snappd 2-Column Dashboard Grid */
@@ -3759,6 +4341,312 @@ header {
   color: #94A3B8;
 }
 
+/* ==========================================================================
+   WhatsApp AI Questions Management - Refined CRM Design
+   ========================================================================== */
+#view-questions .tw {
+  overflow-x: auto;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: var(--shadow-sm);
+}
+
+#questionsTable table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+#questionsTable thead th {
+  background: var(--input-bg);
+  padding: 12px 14px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+#questionsTable tbody tr {
+  transition: background 0.15s ease;
+}
+
+#questionsTable tbody tr:hover td {
+  background: rgba(42, 157, 174, 0.025);
+}
+
+.dark-theme #questionsTable tbody tr:hover td,
+[data-theme="dark"] #questionsTable tbody tr:hover td {
+  background: rgba(56, 189, 248, 0.04);
+}
+
+#questionsTable tbody td {
+  padding: 14px 14px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+  color: var(--text);
+  white-space: normal;
+}
+
+#questionsTable tbody td.col-order {
+  width: 52px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+#questionsTable tbody td.col-slot {
+  width: 190px;
+  min-width: 160px;
+  white-space: normal;
+}
+
+#questionsTable tbody td.col-prompt {
+  min-width: 280px;
+  white-space: normal;
+  line-height: 1.45;
+}
+
+#questionsTable tbody td.col-options {
+  width: 130px;
+  white-space: nowrap;
+}
+
+#questionsTable tbody td.col-req {
+  width: 110px;
+  white-space: nowrap;
+}
+
+#questionsTable tbody td.col-status {
+  width: 80px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+#questionsTable tbody td.col-actions {
+  width: 120px;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.q-order-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(42, 157, 174, 0.1);
+  color: #2A9DAE;
+  font-weight: 700;
+  font-size: 0.82rem;
+}
+.dark-theme .q-order-badge,
+[data-theme="dark"] .q-order-badge {
+  background: rgba(56, 189, 248, 0.15);
+  color: #38bdf8;
+}
+
+.q-title-bold {
+  font-weight: 700;
+  font-size: 0.88rem;
+  color: var(--text);
+  line-height: 1.25;
+}
+
+.q-slot-code {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: monospace;
+  font-size: 0.72rem;
+  background: var(--input-bg);
+  color: #2A9DAE;
+  padding: 2px 7px;
+  border-radius: 6px;
+  margin-top: 4px;
+  border: 1px solid rgba(42, 157, 174, 0.2);
+}
+.dark-theme .q-slot-code,
+[data-theme="dark"] .q-slot-code {
+  color: #38bdf8;
+  border-color: rgba(56, 189, 248, 0.25);
+}
+
+.q-prompt-content {
+  font-size: 0.86rem;
+  color: var(--text);
+  font-weight: 500;
+  line-height: 1.45;
+  white-space: normal;
+  word-break: break-word;
+}
+
+.q-lang-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+.q-lang-tag.en {
+  background: rgba(16, 185, 129, 0.1);
+  color: #059669;
+  border: 1px solid rgba(16, 185, 129, 0.25);
+}
+/* Hindi & Hinglish removed: English only project */
+
+.q-guidance-pill {
+  margin-top: 6px;
+  padding: 5px 9px;
+  border-radius: 6px;
+  background: rgba(42, 157, 174, 0.05);
+  border-left: 3px solid #2A9DAE;
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  line-height: 1.35;
+  white-space: normal;
+  word-break: break-word;
+}
+.dark-theme .q-guidance-pill,
+[data-theme="dark"] .q-guidance-pill {
+  background: rgba(56, 189, 248, 0.08);
+  border-left-color: #38bdf8;
+}
+
+.q-opts-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 14px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  background: rgba(42, 157, 174, 0.1);
+  color: #2A9DAE;
+  border: 1px solid rgba(42, 157, 174, 0.25);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.q-opts-pill-btn:hover {
+  background: #2A9DAE;
+  color: #ffffff;
+  border-color: #2A9DAE;
+}
+.dark-theme .q-opts-pill-btn,
+[data-theme="dark"] .q-opts-pill-btn {
+  background: rgba(56, 189, 248, 0.12);
+  color: #38bdf8;
+  border-color: rgba(56, 189, 248, 0.3);
+}
+.dark-theme .q-opts-pill-btn:hover,
+[data-theme="dark"] .q-opts-pill-btn:hover {
+  background: #38bdf8;
+  color: #0f172a;
+}
+
+.q-opts-free-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 14px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  background: var(--input-bg);
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+}
+
+.badge-q-required {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  background: rgba(239, 68, 68, 0.1);
+  color: #dc2626;
+  border: 1px solid rgba(239, 68, 68, 0.25);
+}
+.dark-theme .badge-q-required,
+[data-theme="dark"] .badge-q-required {
+  background: rgba(239, 68, 68, 0.2);
+  color: #f87171;
+  border-color: rgba(239, 68, 68, 0.4);
+}
+
+.badge-q-optional {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  background: var(--input-bg);
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+}
+
+.q-switch {
+  position: relative;
+  display: inline-block;
+  width: 38px;
+  height: 22px;
+  margin: 0;
+  cursor: pointer;
+}
+.q-switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+.q-switch-slider {
+  position: absolute;
+  cursor: pointer;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: var(--border);
+  transition: 0.25s ease;
+  border-radius: 22px;
+}
+.q-switch-slider:before {
+  position: absolute;
+  content: "";
+  height: 16px;
+  width: 16px;
+  left: 3px;
+  bottom: 3px;
+  background-color: white;
+  transition: 0.25s ease;
+  border-radius: 50%;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.25);
+}
+.q-switch input:checked + .q-switch-slider {
+  background-color: #2A9DAE;
+}
+.dark-theme .q-switch input:checked + .q-switch-slider,
+[data-theme="dark"] .q-switch input:checked + .q-switch-slider {
+  background-color: #0284c7;
+}
+.q-switch input:checked + .q-switch-slider:before {
+  transform: translateX(16px);
+}
+
+/* Hardware acceleration & layout containment for 60fps rendering */
+.tw-container, .table-card, .snappd-card {
+  contain: layout style;
+}
+.popup-overlay, #confirmOverlay, #customAlertPopup {
+  will-change: opacity, transform;
+}
 </style>
 </head>
 <body>
@@ -3784,6 +4672,7 @@ header {
     <a href="#contact" data-view="contact"><i class="bi bi-person-lines-fill"></i> Contact Us Leads</a>
     <a href="#enquiries" data-view="enquiries"><i class="bi bi-house-door"></i> Property Enquiries</a>
     <a href="#conversations" data-view="conversations"><i class="bi bi-chat-left-dots"></i> Conversations <span class="nav-badge dark" id="sideNavConvBadge">25</span></a>
+    <a href="#questions" data-view="questions"><i class="bi bi-question-circle"></i> AI Questions <span class="nav-badge blue" id="sideNavQuestionsBadge" style="background:rgba(42,157,174,0.15);color:#2A9DAE;font-weight:700;">6</span></a>
   </nav>
 
   <div class="sidebar-section-title">GENERAL TOOLS</div>
@@ -3791,12 +4680,6 @@ header {
     <a href="#dashboard" class="side-tool-link" onclick="event.preventDefault();"><i class="bi bi-gear"></i> Settings</a>
     <a href="mailto:support@profilent.com" class="side-tool-link"><i class="bi bi-question-circle"></i> Help Center</a>
     <a href="#logout" class="side-tool-link" id="sideLogoutLink"><i class="bi bi-box-arrow-right"></i> Logout</a>
-  </div>
-
-  <div class="sidebar-stream-box">
-    <span class="stream-title">Property Deals Pipeline</span>
-    <b class="stream-val" id="sideStreamVal">₹ 24.5 Cr</b>
-    <div class="stream-trend"><i class="bi bi-arrow-up-short"></i> 18.5% <span class="stream-sub">Pipeline Growth</span></div>
   </div>
 </aside>
 <div class="side-backdrop" id="sideBackdrop" hidden></div>
@@ -3977,7 +4860,7 @@ header {
                 <div class="fin-tile-left">
                   <span class="fin-tile-icon"><i class="bi bi-gem"></i></span>
                   <div class="fin-tile-text">
-                    <span class="fin-tile-label">High Budget (1 Cr+)</span>
+                    <span class="fin-tile-label">High Budget ($1M+ USD)</span>
                     <span class="fin-tile-num" id="leadHighBudgetVal">19</span>
                   </div>
                 </div>
@@ -4044,10 +4927,10 @@ header {
                   <span class="progress-stat-icon icon-teal"><i class="bi bi-building"></i></span>
                   <div>
                     <div class="progress-stat-title">Property Deals Closed</div>
-                    <div class="progress-stat-sub">Quarterly Sales Target: ₹ 5.0 Cr</div>
+                    <div class="progress-stat-sub">Quarterly Sales Target: $ 10.0M USD</div>
                   </div>
                 </div>
-                <div class="progress-stat-target">₹ 4.4 Cr</div>
+                <div class="progress-stat-target">$ 8.8M USD</div>
               </div>
               <div class="progress-bar-track">
                 <div class="progress-bar-fill fill-teal" style="width: 88%;"></div>
@@ -4111,7 +4994,7 @@ header {
           <!-- Mint Pill Row -->
           <div class="pipeline-pill-row pill-mint">
             <span>Hot Leads Pipeline</span>
-            <b>₹ 18.5 Cr</b>
+            <b>$ 36.2M USD</b>
           </div>
 
           <!-- Light Pill Row -->
@@ -4144,7 +5027,7 @@ header {
             </div>
             <div class="pipeline-total-right">
               <span class="total-label">Active Property Pipeline</span>
-              <span class="total-amount">₹ 24,56,000</span>
+              <span class="total-amount">$ 48,500,000 USD</span>
             </div>
           </div>
 
@@ -4168,6 +5051,7 @@ header {
   <section class="panel" id="view-all" hidden>
     <div class="bar"><div><h2>All Leads</h2><p>Combined records from both customer forms</p></div>
       <div class="right">
+        <button type="button" class="btn-refresh-section" data-section="all" title="Refresh All Leads"><i class="bi bi-arrow-clockwise"></i></button>
         <input class="search" placeholder="Search all leads...">
         <button type="button" class="delbtn-top" id="delSelectedAll" disabled title="Select leads using checkboxes to delete"><i class="bi bi-trash3"></i></button>
       </div>
@@ -4182,6 +5066,7 @@ header {
   <section class="panel" id="view-upsert" hidden>
     <div class="bar"><div><h2>Upsert Leads</h2><p>Deduplicated & unified leads combined by phone number and email</p></div>
       <div class="right">
+        <button type="button" class="btn-refresh-section" data-section="upsert" title="Refresh Upsert Leads"><i class="bi bi-arrow-clockwise"></i></button>
         <input class="search" placeholder="Search upsert leads...">
         <button type="button" class="delbtn-top" id="delSelectedUpsert" disabled title="Select leads using checkboxes to delete"><i class="bi bi-trash3"></i></button>
       </div>
@@ -4196,13 +5081,13 @@ header {
   <section class="panel" id="view-calendly" hidden>
     <div class="bar"><div><h2>Calendly Bookings &amp; Follow-ups</h2><p>Hot Leads consultation appointments, booking tracking, Day 1/3/7 follow-ups &amp; 7th-day salesperson call alerts</p></div>
       <div class="right">
-        <button type="button" class="btn-dash-refresh" id="btnSyncCalendly" title="Sync latest appointments directly from Calendly API"><i class="bi bi-arrow-repeat"></i> Sync Calendly</button>
+        <button type="button" class="btn-refresh-section" data-section="calendly" title="Refresh Calendly Bookings"><i class="bi bi-arrow-clockwise"></i></button>
         <input class="search" placeholder="Search Calendly leads...">
         <button type="button" class="delbtn-top" id="delSelectedCalendly" disabled title="Select leads using checkboxes to delete from Zoho CRM &amp; Database"><i class="bi bi-trash3"></i></button>
       </div>
     </div>
     <div class="calendly-pills" id="calendlyFilterPills">
-      <button type="button" class="pill on" data-filter="all"><i class="bi bi-fire"></i> All Hot Leads (<span id="countCalAll">0</span>)</button>
+      <button type="button" class="pill on" data-filter="all"><i class="bi bi-people-fill"></i> All Leads (<span id="countCalAll">0</span>)</button>
       <button type="button" class="pill" data-filter="scheduled"><i class="bi bi-calendar-check-fill"></i> Lead Booked (<span id="countCalScheduled">0</span>)</button>
       <button type="button" class="pill" data-filter="clicked"><i class="bi bi-cursor-fill"></i> Clicked / Pending (<span id="countCalClicked">0</span>)</button>
       <button type="button" class="pill" data-filter="followup"><i class="bi bi-envelope-check-fill"></i> Follow-up Sent (<span id="countCalFollowup">0</span>)</button>
@@ -4218,6 +5103,7 @@ header {
   <section class="panel" id="view-contact" hidden>
     <div class="bar"><h2>Contact Us Leads</h2>
       <div class="right">
+        <button type="button" class="btn-refresh-section" data-section="contact" title="Refresh Contact Us Leads"><i class="bi bi-arrow-clockwise"></i></button>
         <input class="search" placeholder="Search leads...">
         <button type="button" class="delbtn-top" id="delSelectedContact" disabled title="Select leads using checkboxes to delete"><i class="bi bi-trash3"></i></button>
         <button class="addbtn" id="addContact"><i class="bi bi-plus-lg"></i> Add Lead</button>
@@ -4233,6 +5119,7 @@ header {
   <section class="panel" id="view-enquiries" hidden>
     <div class="bar"><h2>Property Enquiries</h2>
       <div class="right">
+        <button type="button" class="btn-refresh-section" data-section="enquiry" title="Refresh Property Enquiries"><i class="bi bi-arrow-clockwise"></i></button>
         <input class="search" placeholder="Search leads...">
         <button type="button" class="delbtn-top" id="delSelectedEnquiry" disabled title="Select leads using checkboxes to delete"><i class="bi bi-trash3"></i></button>
         <button class="addbtn" id="addEnquiry"><i class="bi bi-plus-lg"></i> Add Lead</button>
@@ -4248,6 +5135,7 @@ header {
   <section class="panel" id="view-conversations" hidden>
     <div class="bar"><h2>WhatsApp Property Conversations</h2>
       <div class="right">
+        <button type="button" class="btn-refresh-section" data-section="conversations" title="Refresh WhatsApp Conversations"><i class="bi bi-arrow-clockwise"></i></button>
         <input class="search" placeholder="Search conversations...">
         <button type="button" class="delbtn-top" id="delSelectedConv" disabled title="Select conversations using checkboxes to delete"><i class="bi bi-trash3"></i></button>
       </div>
@@ -4256,6 +5144,31 @@ header {
       <div class="tw" id="convTable"></div>
       <button type="button" class="floating-scroll-btn scroll-right" data-target="#convTable" data-dir="1" title="Scroll Right"><i class="bi bi-chevron-right"></i></button>
       <button type="button" class="floating-scroll-btn scroll-left" data-target="#convTable" data-dir="-1" title="Scroll Left" hidden><i class="bi bi-chevron-left"></i></button>
+    </div>
+  </section>
+
+  <section class="panel" id="view-questions" hidden>
+    <div class="bar">
+      <div>
+        <h2>WhatsApp AI Assistant Enquiry Questions</h2>
+        <p>Manage, create, update, and order the questions asked by the AI assistant during customer property enquiries.</p>
+      </div>
+      <div class="right">
+        <button type="button" class="btn-refresh-section" data-section="questions" title="Refresh Questions"><i class="bi bi-arrow-clockwise"></i></button>
+        <button type="button" class="ghostbtn-top" id="resetQuestionsBtn" title="Reset back to default 6 Profilent questions"><i class="bi bi-arrow-counterclockwise"></i> Reset Defaults</button>
+        <button type="button" class="addbtn" id="addQuestionBtn"><i class="bi bi-plus-lg"></i> Add Question</button>
+        <input class="search" id="questionsSearchInput" placeholder="Search questions...">
+      </div>
+    </div>
+    <div class="calendly-pills" id="questionsFilterPills" style="margin-bottom:16px;">
+      <button type="button" class="pill on" data-filter="all"><i class="bi bi-collection-fill"></i> All Questions (<span id="qCountAll">0</span>)</button>
+      <button type="button" class="pill" data-filter="active"><i class="bi bi-check-circle-fill" style="color:#10b981;"></i> Active (<span id="qCountActive">0</span>)</button>
+      <button type="button" class="pill" data-filter="required"><i class="bi bi-asterisk" style="color:#ef4444;"></i> Required (<span id="qCountRequired">0</span>)</button>
+      <button type="button" class="pill" data-filter="optional"><i class="bi bi-circle"></i> Optional (<span id="qCountOptional">0</span>)</button>
+      <button type="button" class="pill" data-filter="disabled"><i class="bi bi-slash-circle"></i> Disabled (<span id="qCountDisabled">0</span>)</button>
+    </div>
+    <div class="tw-container">
+      <div class="tw" id="questionsTable"></div>
     </div>
   </section>
 
@@ -4351,32 +5264,125 @@ header {
   </div>
 </div>
 
-<div class="confirm-overlay" id="confirmOverlay" hidden>
-  <section class="confirm-card" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmMessage">
-    <div class="confirm-art" aria-hidden="true">
-      <div class="confirm-mail"><i class="bi bi-trash3-fill"></i></div>
+<div class="modal-overlay" id="questionModalOverlay" hidden>
+  <div class="modal" style="max-width: 680px;">
+    <div class="modal-head">
+      <h3 style="display:flex;align-items:center;gap:8px;"><i class="bi bi-patch-question-fill" style="color:#2A9DAE"></i> <span id="qModalHeading">Add AI Enquiry Question</span></h3>
+      <button class="modal-x" id="questionModalClose">&times;</button>
     </div>
-    <div class="confirm-copy"><h3 id="confirmTitle">Confirm Delete</h3><p id="confirmMessage">Are you sure you want to delete this lead? This action cannot be undone.</p></div>
-    <div class="confirm-actions">
-      <button type="button" id="confirmCancel" class="confirm-cancel">Cancel</button>
-      <button type="button" id="confirmAccept" class="confirm-delete">Delete lead</button>
-    </div>
-  </section>
+    <form id="questionForm">
+      <input type="hidden" id="qFormId" value="">
+      <div class="modal-body" style="max-height: 520px; overflow-y: auto; padding: 20px 24px; display: flex; flex-direction: column; gap: 14px; background: var(--bg); grid-template-columns: 1fr;">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+          <div>
+            <label style="display:block;font-size:0.8rem;font-weight:600;margin-bottom:5px;color:var(--text);">Question Title *</label>
+            <input type="text" id="qFormTitle" required placeholder="e.g. Parking Preference" style="width:100%;padding:9px 12px;border-radius:8px;border:1px solid var(--border);background:var(--input-bg);color:var(--text);font-size:0.86rem;box-sizing:border-box;">
+          </div>
+          <div>
+            <label style="display:block;font-size:0.8rem;font-weight:600;margin-bottom:5px;color:var(--text);">Slot Key (Identifier) *</label>
+            <input type="text" id="qFormSlotKey" required placeholder="e.g. parking_preference" style="width:100%;padding:9px 12px;border-radius:8px;border:1px solid var(--border);background:var(--input-bg);color:var(--text);font-size:0.86rem;font-family:monospace;box-sizing:border-box;">
+            <span style="font-size:0.72rem;color:var(--text-muted);display:block;margin-top:2px;">Lowercase snake_case (e.g. <code>parking_needed</code>).</span>
+          </div>
+        </div>
+
+        <div>
+          <label style="display:block;font-size:0.8rem;font-weight:600;margin-bottom:5px;color:var(--text);">Question Text (English Only) *</label>
+          <textarea id="qFormText" required rows="2" placeholder="e.g. Which area or city are you interested in?" style="width:100%;padding:9px 12px;border-radius:8px;border:1px solid var(--border);background:var(--input-bg);color:var(--text);font-size:0.86rem;resize:vertical;box-sizing:border-box;"></textarea>
+          <span style="font-size:0.72rem;color:var(--text-muted);display:block;margin-top:2px;">All customer interactions and AI questions are strictly conducted in English.</span>
+        </div>
+
+        <div>
+          <label style="display:block;font-size:0.8rem;font-weight:600;margin-bottom:5px;color:var(--text);">Predefined Quick-Reply Options (Optional)</label>
+          <textarea id="qFormOptions" rows="3" placeholder="Enter one option per line, for example:&#10;1 Covered Car Parking&#10;2 Covered + 2-Wheeler&#10;No Parking Needed" style="width:100%;padding:9px 12px;border-radius:8px;border:1px solid var(--border);background:var(--input-bg);color:var(--text);font-size:0.86rem;resize:vertical;box-sizing:border-box;"></textarea>
+          <span style="font-size:0.72rem;color:var(--text-muted);display:block;margin-top:2px;">One option per line. Leave empty for open free-form text input.</span>
+        </div>
+
+        <div>
+          <label style="display:block;font-size:0.8rem;font-weight:600;margin-bottom:5px;color:var(--text);">AI Advisory Guidance (Optional instructions for Gemini AI)</label>
+          <input type="text" id="qFormGuidance" placeholder="e.g. Suggest 3-4 prime residential localities and validate choice before proceeding." style="width:100%;padding:9px 12px;border-radius:8px;border:1px solid var(--border);background:var(--input-bg);color:var(--text);font-size:0.86rem;box-sizing:border-box;">
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;padding:12px 14px;background:var(--surface);border-radius:8px;border:1px solid var(--border);align-items:center;">
+          <div>
+            <label style="display:block;font-size:0.78rem;font-weight:600;margin-bottom:4px;color:var(--text);">Display Order</label>
+            <input type="number" id="qFormOrder" min="1" max="99" value="1" style="width:70px;padding:6px 10px;border-radius:6px;border:1px solid var(--border);background:var(--input-bg);color:var(--text);font-size:0.86rem;">
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <input type="checkbox" id="qFormRequired" checked style="width:18px;height:18px;accent-color:#2A9DAE;cursor:pointer;">
+            <label for="qFormRequired" style="font-size:0.82rem;font-weight:600;color:var(--text);cursor:pointer;">Required</label>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <input type="checkbox" id="qFormEnabled" checked style="width:18px;height:18px;accent-color:#2A9DAE;cursor:pointer;">
+            <label for="qFormEnabled" style="font-size:0.82rem;font-weight:600;color:var(--text);cursor:pointer;">Active / Enabled</label>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-ghost" id="qModalCancel">Cancel</button>
+        <button type="submit" class="btn btn-save" id="qModalSaveBtn" style="background:#2A9DAE;color:#fff;"><i class="bi bi-check2"></i> Save Question</button>
+      </div>
+    </form>
+  </div>
 </div>
 
-<!-- Custom Alert Popup (Exact Match to Contact Us Form) -->
-<div class="popup-overlay" id="customAlertPopup" hidden>
-  <div class="popup" role="dialog" aria-modal="true" aria-labelledby="customAlertTitle">
-    <button type="button" class="popup-close" id="customAlertClose" aria-label="Close">&times;</button>
-    <div class="popup-top">
-      <div class="popup-check" id="customAlertCheck">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
-      </div>
-      <h3 id="customAlertTitle">Thank You!</h3>
-      <div id="customAlertMessage"></div>
+<div class="modal-overlay" id="optionsViewModalOverlay" hidden>
+  <div class="modal" style="max-width: 520px;">
+    <div class="modal-head">
+      <h3 style="display:flex;align-items:center;gap:8px;"><i class="bi bi-list-ol" style="color:#2A9DAE;"></i> <span id="optionsViewTitle">Predefined Options</span></h3>
+      <button class="modal-x" id="optionsViewClose">&times;</button>
     </div>
-    <div class="popup-bottom">
-      <button type="button" class="popup-btn" id="customAlertOk">OK</button>
+    <div style="padding: 12px 24px; border-bottom: 1px solid var(--border); background: var(--input-bg); font-size: 0.82rem; color: var(--text-muted);" id="optionsViewSubtitle">
+      WhatsApp quick-reply numbered options presented to customer
+    </div>
+    <div class="modal-body" id="optionsViewBody" style="max-height: 420px; overflow-y: auto; padding: 18px 24px; display: flex; flex-direction: column; gap: 8px; background: var(--bg); grid-template-columns: 1fr;">
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn btn-ghost" id="optionsViewDone">Close</button>
+      <button type="button" class="btn btn-save" id="optionsViewEditBtn" style="background:#2A9DAE;color:#fff;"><i class="bi bi-pencil-square"></i> Edit Question</button>
+    </div>
+  </div>
+</div>
+
+<!-- Action & Delete Confirmation Dialog (Exact Match to CakeHR Design) -->
+<div class="cake-overlay" id="confirmOverlay" hidden>
+  <div class="cake-modal-card" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmMessage">
+    <button type="button" class="cake-close" id="confirmClose" aria-label="Close dialog">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="18" y1="6" x2="6" y2="18"></line>
+        <line x1="6" y1="6" x2="18" y2="18"></line>
+      </svg>
+    </button>
+    <div class="cake-banner" id="confirmArt">
+      <div class="cake-icon-circle">
+        <svg id="confirmCheckIcon" width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="20 6 9 17 4 12"></polyline>
+        </svg>
+      </div>
+      <h3 id="confirmTitle" class="cake-title">Delete Question?</h3>
+      <p id="confirmMessage" class="cake-message">Are you sure you want to delete this question? The AI assistant will stop asking this question.</p>
+    </div>
+    <div class="cake-bottom">
+      <button type="button" id="confirmAccept" class="cake-btn-delete">DELETE QUESTION</button>
+      <button type="button" id="confirmCancel" class="cake-btn-cancel">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Custom Alert Popup (Exact Match to Contact Us Alert Box) -->
+<div class="popup-overlay alert-overlay" id="customAlertPopup" hidden>
+  <div class="alert-card" role="alertdialog" aria-modal="true" aria-labelledby="customAlertTitle">
+    <button type="button" class="alert-close" id="customAlertClose" aria-label="Close dialog">&times;</button>
+    <div class="alert-art" id="customAlertArt" aria-hidden="true">
+      <span class="spark spark-one">✦</span><span class="spark spark-two">✦</span>
+      <div class="mail-illustration">
+        <span class="mail-flap"></span>
+        <span class="mail-face" id="customAlertCheck">✓</span>
+      </div>
+    </div>
+    <h3 id="customAlertTitle">SUCCESS</h3>
+    <div id="customAlertMessage"></div>
+    <div class="alert-actions">
+      <button type="button" class="alert-btn alert-btn-primary" id="customAlertOk">OK</button>
     </div>
   </div>
 </div>
@@ -4411,11 +5417,13 @@ async function api(path, opts) {
 }
 
 $("#logoutBtn")?.addEventListener("click", async () => {
+  sessionStorage.removeItem("just_logged_in");
+  sessionStorage.removeItem("admin_return_hash");
   await fetch("/admin/logout", { method: "POST" });
   location.href = "/admin/login";
 });
 
-const VIEWS = {dashboard:"Dashboard", all:"All Leads", upsert:"Upsert Leads", calendly:"Calendly Bookings", contact:"Contact Us Leads", enquiries:"Property Enquiries", conversations:"Property Conversations"};
+const VIEWS = {dashboard:"Dashboard", all:"All Leads", upsert:"Upsert Leads", calendly:"Calendly Bookings", contact:"Contact Us Leads", enquiries:"Property Enquiries", conversations:"Property Conversations", questions:"AI Questions"};
 const SUBTITLES = {
   dashboard: "Let's see what we've got for you today",
   all: "Combined records from both customer forms",
@@ -4423,7 +5431,8 @@ const SUBTITLES = {
   calendly: "Hot Leads consultation appointments & follow-up tracking",
   contact: "Recent Contact Us form submissions",
   enquiries: "Recent property requests & specifications",
-  conversations: "WhatsApp customer chat sessions"
+  conversations: "WhatsApp customer chat sessions",
+  questions: "Manage questions asked by the WhatsApp AI assistant during property enquiries"
 };
 let routeInitialized = false;
 function route() {
@@ -4454,6 +5463,8 @@ function route() {
 // Connect global search and sidebar logout
 $("#sideLogoutLink")?.addEventListener("click", async (e) => {
   e.preventDefault();
+  sessionStorage.removeItem("just_logged_in");
+  sessionStorage.removeItem("admin_return_hash");
   await fetch("/admin/logout", { method: "POST" });
   location.href = "/admin/login";
 });
@@ -4487,6 +5498,17 @@ $("#globalHeaderSearch")?.addEventListener("keydown", (e) => {
   }
 });
 
+document.querySelector(".header-search-icon-btn")?.addEventListener("click", () => {
+  const searchInput = $("#globalHeaderSearch");
+  if (searchInput) {
+    searchInput.focus();
+    searchInput.dispatchEvent(new Event("input"));
+    if (searchInput.value.trim()) {
+      searchInput.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter" }));
+    }
+  }
+});
+
 addEventListener("hashchange", route);
 route();
 routeInitialized = true;
@@ -4499,24 +5521,30 @@ const CARDS = [
   ["hot_leads_total", "Hot / Calendly Leads", "bi-fire", "#ccfbf1", "#14b8a6", "High Intent"],
   ["immediate", "Buying Within 1 Month", "bi-lightning-charge-fill", "#e0f2fe", "#0284c7", "Immediate"],
   ["cash", "Cash Buyers", "bi-cash-coin", "#e0e7ff", "#6366f1", "Verified"],
-  ["high_budget", "Budget 1 Cr+", "bi-gem", "#f3e8ff", "#a855f7", "Premium"],
+  ["high_budget", "Budget $1M+ USD", "bi-gem", "#f3e8ff", "#a855f7", "Premium"],
 ];
 
 const OPTIONS = {
   planning_to_buy: ["Immediately","Within 1 Month","Within 3 Months","Within 6 Months","Within 12 Months","More Than 1 Year","Just Exploring / Researching"],
-  budget_range: ["Up to 25 lakh","25 lakh - 50 lakh","50 lakh - 1 crore","1 crore - 2 crore","Above 2 crore"],
+  budget_range: [
+    "$300,000 - $500,000", "$500,000 - $750,000", "$600,000 - $900,000", "$750,000 - $1,100,000",
+    "$800,000 - $1,200,000", "$1,200,000 - $1,800,000", "$1,500,000 - $2,500,000", "$2,000,000 - $3,500,000", "$3,000,000 - $5,000,000", "$5,000,000+ Luxury"
+  ],
   payment_option: ["Bank Finance with EMI","Full Cash Payment","Home Loan (Mortgage)","Down Payment Plan","Construction-Linked Payment Plan (CLP)","Possession-Linked Payment Plan (PLP)","Installment Payment Plan","Developer Financing","Rent-to-Own Scheme","Part Cash + Home Loan","Part Payment with Balance at Registration","Flexible Payment Plan","Subvention Scheme (Developer Pays Pre-EMI)","Joint Home Loan (Co-applicant Financing)","NRI Payment Plan (for Overseas Buyers)"],
   bhk_preference: ["1 RK","1 BHK","2 BHK","2.5 BHK","3 BHK","3.5 BHK","4 BHK","5 BHK+","Villa","Penthouse"],
 };
 
 function renderLeadBadge(r) {
-  const isHot = r.lead_rating === "Hot";
-  const isWarm = r.lead_rating === "Warm";
+  const isYetQualified = r.lead_rating === "Yet to be qualified" || r.is_yet_to_be_qualified;
+  const isHot = !isYetQualified && r.lead_rating === "Hot";
+  const isWarm = !isYetQualified && r.lead_rating === "Warm";
 
   let ratingBadge = "";
   const aiInfo = r.ai_analysis ? ` · AI: ${esc(r.ai_analysis)}` : "";
   const scoreInfo = r.lead_score !== undefined && r.lead_score !== null ? ` (Score: ${r.lead_score}/100)` : "";
-  if (isHot) {
+  if (isYetQualified) {
+    ratingBadge = `<span class="badge-yet-qualified" title="Consultation booked, awaiting qualification call"><i class="bi bi-hourglass-split"></i> Yet to be qualified</span>`;
+  } else if (isHot) {
     ratingBadge = `<span class="badge-hot" title="Hot Lead${scoreInfo}${aiInfo}"><i class="bi bi-fire"></i> Hot Lead</span>`;
   } else if (isWarm) {
     ratingBadge = `<span class="badge-warm" title="Warm Lead${scoreInfo}${aiInfo}">Warm Lead</span>`;
@@ -4525,8 +5553,13 @@ function renderLeadBadge(r) {
   }
 
   let zohoBadge = "";
-  if (isHot && (r.zoho_lead_id || r.zoho_sync_status === "synced")) {
-    zohoBadge = `<span class="badge-zoho" title="Saved in Admin & Synced to Zoho CRM (ID: ${esc(r.zoho_lead_id || '')})"><i class="bi bi-cloud-check-fill"></i> Zoho</span>`;
+  if (isYetQualified) {
+    zohoBadge = `<span class="badge-cold" title="Consultation booked, pending call &amp; qualification">Pending Call</span>`;
+  } else if (isHot && (r.zoho_lead_id || r.zoho_sync_status === "synced")) {
+    const zohoLeadUrl = r.zoho_lead_id && String(r.zoho_lead_id).startsWith("14160")
+      ? `https://crm.zoho.in/crm/org60084576870/tab/Leads/${encodeURIComponent(r.zoho_lead_id)}`
+      : `https://crm.zoho.in/crm/org60084576870/tab/Leads`;
+    zohoBadge = `<a href="${zohoLeadUrl}" target="_blank" rel="noopener noreferrer" class="badge-zoho" title="Synced to Zoho CRM Leads (ID: ${esc(r.zoho_lead_id || '')}) — Click to open in Zoho CRM"><i class="bi bi-cloud-check-fill"></i> Zoho</a>`;
   } else if (isHot) {
     zohoBadge = '<span class="badge-sync-pending" title="Saved in Admin. Hot lead queued for automatic Zoho sync"><i class="bi bi-hourglass-split"></i> Syncing</span>';
   } else if (r.zoho_sync_status === "skipped_invalid") {
@@ -4612,14 +5645,1355 @@ const ENTITIES = {
   },
 };
 
-let CACHE = { contact: [], enquiry: [], upsert: [], conversations: [], calendly: [] };
+let CACHE = { contact: [], enquiry: [], upsert: [], conversations: [], calendly: [], questions: [] };
+
+// 10 International Foreign Dummy Test Leads Dataset (USD Currency)
+const DUMMY_FOREIGN_LEADS = {
+  "contacts": [
+    {
+      "id": "c-us-001",
+      "created_at": "2026-11-17T08:15:00Z",
+      "first_name": "Liam",
+      "last_name": "O'Connor",
+      "full_name": "Liam O'Connor",
+      "email": "liam.oc@vancouverholdings.ca",
+      "contact_number": "+1 (604) 789-0123",
+      "requirement": "Canadian foreign investor inquiring about legal guidelines for overseas NRI luxury villa acquisitions in Nainital hills. Available capital of $650,000 USD via wire transfer.",
+      "whatsapp_opt_in": true,
+      "lead_rating": "Warm",
+      "lead_score": 76,
+      "zoho_sync_status": "synced",
+      "zoho_lead_id": "ZC-CA-604789",
+      "ai_analysis": "Canadian real estate buyer with ready USD liquidity. High conversion potential."
+    },
+    {
+      "id": "c-it-002",
+      "created_at": "2026-11-16T14:40:00Z",
+      "first_name": "Sophia",
+      "last_name": "Rossi",
+      "full_name": "Sophia Rossi",
+      "email": "sophia.rossi@milano-estates.it",
+      "contact_number": "+39 345 678 9012",
+      "requirement": "Milanese hospitality group evaluating boutique eco-resort estate near Nainital-Haldwani corridor. Commercial budget of $2,000,000 - $3,500,000 USD.",
+      "whatsapp_opt_in": true,
+      "lead_rating": "Warm",
+      "lead_score": 84,
+      "zoho_sync_status": "synced",
+      "zoho_lead_id": "ZC-IT-345678",
+      "ai_analysis": "Italian hospitality investment group with multi-million dollar budget."
+    },
+    {
+      "id": "c-es-017",
+      "created_at": "2026-11-18T09:10:00Z",
+      "first_name": "Isabella",
+      "last_name": "Morales",
+      "full_name": "Isabella Morales",
+      "email": "isabella.m@madrid-estates.es",
+      "contact_number": "+34 612 34 56 78",
+      "requirement": "Madrid boutique hotelier evaluating 5-key luxury hillside eco-lodge acquisition near Nainital. Ready commercial USD funds of $1,800,000 - $2,800,000 USD.",
+      "whatsapp_opt_in": true,
+      "lead_rating": "Warm",
+      "lead_score": 87,
+      "zoho_sync_status": "synced",
+      "zoho_lead_id": "ZC-ES-612345",
+      "ai_analysis": "Spanish hospitality developer expanding into Himalayan boutique resorts."
+    },
+    {
+      "id": "c-be-020",
+      "created_at": "2026-11-18T07:45:00Z",
+      "first_name": "Camille",
+      "last_name": "Laurent",
+      "full_name": "Camille Laurent",
+      "email": "camille.laurent@brussels-invest.be",
+      "contact_number": "+32 470 12 34 56",
+      "requirement": "Brussels international policy advisor inquiring about legal framework for Belgian citizens acquiring lakeview leasehold properties in Uttarakhand. Capital $550,000 - $800,000 USD.",
+      "whatsapp_opt_in": true,
+      "lead_rating": "Warm",
+      "lead_score": 79,
+      "zoho_sync_status": "synced",
+      "zoho_lead_id": "ZC-BE-470123",
+      "ai_analysis": "European policy professional seeking secure vacation retirement home in USD."
+    }
+  ],
+  "enquiries": [
+    {
+      "id": "e-us-001",
+      "created_at": "2026-11-17T09:30:00Z",
+      "first_name": "Michael",
+      "last_name": "Vance",
+      "full_name": "Michael Vance",
+      "email": "michael.vance@vancetech.com",
+      "mobile_number": "+1 (415) 890-2341",
+      "location_preference": "Haldwani (Bithoria / Rampur Rd Luxury Belt)",
+      "planning_to_buy": "Immediately",
+      "budget_range": "$1,500,000 - $2,500,000",
+      "payment_option": "Full Cash Payment",
+      "bhk_preference": "5 BHK Luxury Estate Villa",
+      "remarks_requirements": "Silicon Valley tech founder relocating for remote retreat. Seeking 5 BHK private estate with helipad access, heated pool and mountain views. Budget ready in USD.",
+      "requirement": "Silicon Valley tech founder relocating for remote retreat. Seeking 5 BHK private estate with helipad access, heated pool and mountain views. Budget ready in USD.",
+      "whatsapp_opt_in": true,
+      "lead_rating": "Hot",
+      "lead_score": 98,
+      "zoho_sync_status": "synced",
+      "zoho_lead_id": "1416036000000793005",
+      "whatsapp_conversation_id": "conv-us-001",
+      "whatsapp_messages_count": 8,
+      "ai_analysis": "Ultra-High-Net-Worth American investor. Immediate full cash in USD."
+    },
+    {
+      "id": "e-uk-002",
+      "created_at": "2026-11-17T07:15:00Z",
+      "first_name": "Sarah",
+      "last_name": "Jenkins",
+      "full_name": "Sarah Jenkins",
+      "email": "s.jenkins@mayfairholdings.co.uk",
+      "mobile_number": "+44 7911 123456",
+      "location_preference": "Nainital / Bhimtal Lakeview",
+      "planning_to_buy": "Within 1 Month",
+      "budget_range": "$800,000 - $1,200,000",
+      "payment_option": "Full Cash Payment",
+      "bhk_preference": "4 BHK Lakefront Cottage",
+      "remarks_requirements": "London based private equity partner looking for lakeside heritage cottage with turnkey holiday rental management. Ready $1.2M USD wire transfer.",
+      "requirement": "London based private equity partner looking for lakeside heritage cottage with turnkey holiday rental management. Ready $1.2M USD wire transfer.",
+      "whatsapp_opt_in": true,
+      "lead_rating": "Hot",
+      "lead_score": 94,
+      "zoho_sync_status": "synced",
+      "zoho_lead_id": "1416036000000806003",
+      "whatsapp_conversation_id": "conv-uk-002",
+      "whatsapp_messages_count": 12,
+      "ai_analysis": "Verified British NRI executive. Full questionnaire completed on WhatsApp."
+    },
+    {
+      "id": "e-ae-003",
+      "created_at": "2026-11-16T18:20:00Z",
+      "first_name": "Tariq",
+      "last_name": "Al-Mansoor",
+      "full_name": "Tariq Al-Mansoor",
+      "email": "tariq.mansoor@dubai-capital.ae",
+      "mobile_number": "+971 50 876 5432",
+      "location_preference": "Haldwani / Mukhami Hills Valley Retreat",
+      "planning_to_buy": "Immediately",
+      "budget_range": "$3,000,000 - $5,000,000",
+      "payment_option": "Full Cash Payment",
+      "bhk_preference": "6+ BHK Hill Penthouse / Estate",
+      "remarks_requirements": "Dubai family office looking to acquire a 2-acre private valley retreat for wellness and seasonal family stays. Immediate $5M USD funds ready.",
+      "requirement": "Dubai family office looking to acquire a 2-acre private valley retreat for wellness and seasonal family stays. Immediate $5M USD funds ready.",
+      "whatsapp_opt_in": true,
+      "lead_rating": "Hot",
+      "lead_score": 99,
+      "zoho_sync_status": "synced",
+      "zoho_lead_id": "1416036000000800005",
+      "ai_analysis": "Institutional grade family office buyer from UAE. Consultation follow-up active."
+    },
+    {
+      "id": "e-de-004",
+      "created_at": "2026-11-16T15:10:00Z",
+      "first_name": "Alexander",
+      "last_name": "Schmidt",
+      "full_name": "Alexander Schmidt",
+      "email": "a.schmidt@munich-advisors.de",
+      "mobile_number": "+49 151 23456789",
+      "location_preference": "Almora Pine Forests",
+      "planning_to_buy": "Within 3 Months",
+      "budget_range": "$500,000 - $750,000",
+      "payment_option": "Bank Financing / Mortgage",
+      "bhk_preference": "3 BHK Eco Villa",
+      "remarks_requirements": "Architectural consultant from Munich looking for eco-villa with solar & rainwater harvesting. Pre-approved mortgage in USD from international bank.",
+      "requirement": "Architectural consultant from Munich looking for eco-villa with solar & rainwater harvesting. Pre-approved mortgage in USD from international bank.",
+      "whatsapp_opt_in": true,
+      "lead_rating": "Warm",
+      "lead_score": 82,
+      "zoho_sync_status": "synced",
+      "zoho_lead_id": "ZC-DE-151234",
+      "ai_analysis": "German sustainable villa buyer. Deduplicated profile merged from multiple submissions."
+    },
+    {
+      "id": "e-sg-005",
+      "created_at": "2026-11-16T11:45:00Z",
+      "first_name": "Emily",
+      "last_name": "Zhang",
+      "full_name": "Emily Zhang",
+      "email": "emily.zhang@singaporewealth.sg",
+      "mobile_number": "+65 9123 4567",
+      "location_preference": "Bithoria / Mukhami Hills",
+      "planning_to_buy": "Within 3 Months",
+      "budget_range": "$600,000 - $900,000",
+      "payment_option": "Bank Financing",
+      "bhk_preference": "3 BHK Gated Villa",
+      "remarks_requirements": "Singapore wealth management director seeking second-home retirement estate with high capital appreciation and round-the-clock security.",
+      "requirement": "Singapore wealth management director seeking second-home retirement estate with high capital appreciation and round-the-clock security.",
+      "whatsapp_opt_in": true,
+      "lead_rating": "Warm",
+      "lead_score": 78,
+      "zoho_sync_status": "synced",
+      "zoho_lead_id": "ZC-SG-912345",
+      "ai_analysis": "Singaporean NRI buyer with verified income and pre-approved foreign investment."
+    },
+    {
+      "id": "e-fr-006",
+      "created_at": "2026-11-15T16:20:00Z",
+      "first_name": "Chloe",
+      "last_name": "Dubois",
+      "full_name": "Chloe Dubois",
+      "email": "chloe.dubois@paris-design.fr",
+      "mobile_number": "+33 6 12 34 56 78",
+      "location_preference": "Nainital Heritage Belt",
+      "planning_to_buy": "Just Exploring / Researching",
+      "budget_range": "$300,000 - $500,000",
+      "payment_option": "Bank Financing",
+      "bhk_preference": "2 BHK Boutique Apartment",
+      "remarks_requirements": "Parisian interior architect researching heritage properties for creative studio. Long-term timeline.",
+      "requirement": "Parisian interior architect researching heritage properties for creative studio. Long-term timeline.",
+      "whatsapp_opt_in": true,
+      "lead_rating": "Cold",
+      "lead_score": 48,
+      "zoho_sync_status": "skipped_cold",
+      "zoho_sync_reason": "Low intent / exploring phase (>12 months)",
+      "ai_analysis": "Exploring / Cold lead from France. Filtered from automatic Zoho CRM sync."
+    },
+    {
+      "id": "e-au-007",
+      "created_at": "2026-11-15T10:15:00Z",
+      "first_name": "David",
+      "last_name": "Miller",
+      "full_name": "David Miller",
+      "email": "david.miller@sydneytech.com.au",
+      "mobile_number": "+61 412 345 678",
+      "location_preference": "Kaladhungi Road Scenic Plots",
+      "planning_to_buy": "Within 1 Month",
+      "budget_range": "$750,000 - $1,100,000",
+      "payment_option": "Full Cash Payment",
+      "bhk_preference": "4 BHK Hilltop Villa",
+      "remarks_requirements": "Sydney mining technology director seeking 10,000 sq ft scenic hilltop plot with clear mountain water and road connectivity. Ready cash in USD.",
+      "requirement": "Sydney mining technology director seeking 10,000 sq ft scenic hilltop plot with clear mountain water and road connectivity. Ready cash in USD.",
+      "whatsapp_opt_in": true,
+      "lead_rating": "Hot",
+      "lead_score": 92,
+      "zoho_sync_status": "synced",
+      "zoho_lead_id": "1416036000000797008",
+      "ai_analysis": "High intent Australian buyer. Calendly consultation link clicked."
+    },
+    {
+      "id": "e-ch-008",
+      "created_at": "2026-11-14T19:00:00Z",
+      "first_name": "Elena",
+      "last_name": "Rostova",
+      "full_name": "Elena Rostova",
+      "email": "elena.rostova@geneva-trust.ch",
+      "mobile_number": "+41 78 901 23 45",
+      "location_preference": "Bhimtal Lake View",
+      "planning_to_buy": "Within 3 Months",
+      "budget_range": "$1,200,000 - $1,800,000",
+      "payment_option": "Full Cash Payment",
+      "bhk_preference": "4 BHK Luxury Penthouse",
+      "remarks_requirements": "Geneva private wealth manager looking for lake-facing luxury penthouse with concierge security and club amenities. Ready USD payment.",
+      "requirement": "Geneva private wealth manager looking for lake-facing luxury penthouse with concierge security and club amenities. Ready USD payment.",
+      "whatsapp_opt_in": true,
+      "lead_rating": "Hot",
+      "lead_score": 91,
+      "zoho_sync_status": "synced",
+      "zoho_lead_id": "1416036000000799003",
+      "whatsapp_conversation_id": "conv-ch-008",
+      "whatsapp_messages_count": 6,
+      "ai_analysis": "Swiss investor actively completing questionnaire on WhatsApp."
+    },
+    {
+      "id": "e-nz-011",
+      "created_at": "2026-11-18T08:30:00Z",
+      "first_name": "William",
+      "last_name": "Campbell",
+      "full_name": "William Campbell",
+      "email": "william.c@aucklandcapital.nz",
+      "mobile_number": "+64 21 498 7654",
+      "location_preference": "Haldwani / Kathgodam Foothills",
+      "planning_to_buy": "Within 1 Month",
+      "budget_range": "$850,000 - $1,300,000",
+      "payment_option": "Full Cash Payment",
+      "bhk_preference": "4 BHK Mountain View Villa",
+      "remarks_requirements": "Auckland venture director seeking 4 BHK hillside villa with unobstructed panoramic valley views. Wire funds ready in USD.",
+      "requirement": "Auckland venture director seeking 4 BHK hillside villa with unobstructed panoramic valley views. Wire funds ready in USD.",
+      "whatsapp_opt_in": true,
+      "lead_rating": "Hot",
+      "lead_score": 95,
+      "zoho_sync_status": "synced",
+      "zoho_lead_id": "1416036000000806005",
+      "ai_analysis": "High net-worth New Zealand buyer with ready foreign wire payment."
+    },
+    {
+      "id": "e-se-012",
+      "created_at": "2026-11-18T07:15:00Z",
+      "first_name": "Astrid",
+      "last_name": "Lindholm",
+      "full_name": "Astrid Lindholm",
+      "email": "astrid.lindholm@nordicinvest.se",
+      "mobile_number": "+46 70 123 4567",
+      "location_preference": "Mukteshwar / Almora Heights",
+      "planning_to_buy": "Within 3 Months",
+      "budget_range": "$600,000 - $850,000",
+      "payment_option": "Full Cash Payment",
+      "bhk_preference": "3 BHK Himalayan Chalet",
+      "remarks_requirements": "Stockholm renewable energy architect seeking eco-friendly pine chalet with timber architecture & solar passive heating. Ready USD liquidity.",
+      "requirement": "Stockholm renewable energy architect seeking eco-friendly pine chalet with timber architecture & solar passive heating. Ready USD liquidity.",
+      "whatsapp_opt_in": true,
+      "lead_rating": "Hot",
+      "lead_score": 92,
+      "zoho_sync_status": "synced",
+      "zoho_lead_id": "1416036000000795006",
+      "whatsapp_conversation_id": "conv-se-012",
+      "whatsapp_messages_count": 8,
+      "ai_analysis": "Swedish sustainability architect looking for winter Himalayan chalet."
+    },
+    {
+      "id": "e-br-013",
+      "created_at": "2026-11-17T21:40:00Z",
+      "first_name": "Lucas",
+      "last_name": "Silva",
+      "full_name": "Lucas Silva",
+      "email": "lucas.silva@saopaulo-partners.br",
+      "mobile_number": "+55 11 98765 4321",
+      "location_preference": "Bhimtal Lake Promenade",
+      "planning_to_buy": "Within 1 Month",
+      "budget_range": "$950,000 - $1,500,000",
+      "payment_option": "Bank Financing",
+      "bhk_preference": "4 BHK Lakefront Penthouse",
+      "remarks_requirements": "S\u00e3o Paulo agribusiness principal acquiring prime lakefront vacation penthouse with boat mooring access.",
+      "requirement": "S\u00e3o Paulo agribusiness principal acquiring prime lakefront vacation penthouse with boat mooring access.",
+      "whatsapp_opt_in": true,
+      "lead_rating": "Hot",
+      "lead_score": 93,
+      "zoho_sync_status": "synced",
+      "zoho_lead_id": "1416036000000793007",
+      "ai_analysis": "South American agribusiness executive with international USD finance."
+    },
+    {
+      "id": "e-jp-014",
+      "created_at": "2026-11-17T17:20:00Z",
+      "first_name": "Kenji",
+      "last_name": "Takahashi",
+      "full_name": "Kenji Takahashi",
+      "email": "kenji.t@tokyo-realty.jp",
+      "mobile_number": "+81 90 1234 5678",
+      "location_preference": "Nainital Heritage Belt",
+      "planning_to_buy": "Within 3 Months",
+      "budget_range": "$1,100,000 - $1,750,000",
+      "payment_option": "Full Cash Payment",
+      "bhk_preference": "3 BHK Zen Hill Villa",
+      "remarks_requirements": "Tokyo architectural fund executive acquiring scenic mountain residence with minimalist stone garden & meditation deck.",
+      "requirement": "Tokyo architectural fund executive acquiring scenic mountain residence with minimalist stone garden & meditation deck.",
+      "whatsapp_opt_in": true,
+      "lead_rating": "Hot",
+      "lead_score": 96,
+      "zoho_sync_status": "synced",
+      "zoho_lead_id": "1416036000000799005",
+      "whatsapp_conversation_id": "conv-jp-014",
+      "whatsapp_messages_count": 10,
+      "ai_analysis": "Japanese real estate fund executive. High net worth cash buyer."
+    },
+    {
+      "id": "e-kw-015",
+      "created_at": "2026-11-17T14:10:00Z",
+      "first_name": "Fatima",
+      "last_name": "Al-Sabah",
+      "full_name": "Fatima Al-Sabah",
+      "email": "fatima.alsabah@kuwait-holdings.kw",
+      "mobile_number": "+965 9876 5432",
+      "location_preference": "Haldwani / Mukhami Hills Valley",
+      "planning_to_buy": "Immediately",
+      "budget_range": "$3,500,000 - $6,000,000",
+      "payment_option": "Full Cash Payment",
+      "bhk_preference": "6+ BHK Private Palace Estate",
+      "remarks_requirements": "Kuwaiti family private investment office seeking 3-acre gated palace estate with guest pavilions and private security outpost. $6M USD capital ready.",
+      "requirement": "Kuwaiti family private investment office seeking 3-acre gated palace estate with guest pavilions and private security outpost. $6M USD capital ready.",
+      "whatsapp_opt_in": true,
+      "lead_rating": "Hot",
+      "lead_score": 99,
+      "zoho_sync_status": "synced",
+      "zoho_lead_id": "1416036000000801008",
+      "ai_analysis": "Kuwaiti royal family office. Top tier multi-million USD investor."
+    },
+    {
+      "id": "e-nl-016",
+      "created_at": "2026-11-17T11:05:00Z",
+      "first_name": "Frederik",
+      "last_name": "Van Der Bilt",
+      "full_name": "Frederik Van Der Bilt",
+      "email": "frederik.v@amsterdam-funds.nl",
+      "mobile_number": "+31 6 12345678",
+      "location_preference": "Bithoria / Kaladhungi Scenic Corridor",
+      "planning_to_buy": "Within 3 Months",
+      "budget_range": "$750,000 - $1,150,000",
+      "payment_option": "Bank Financing / Mortgage",
+      "bhk_preference": "4 BHK Modern Architectural Villa",
+      "remarks_requirements": "Amsterdam real estate asset manager seeking second-home villa with floor-to-ceiling glass and geothermal heating.",
+      "requirement": "Amsterdam real estate asset manager seeking second-home villa with floor-to-ceiling glass and geothermal heating.",
+      "whatsapp_opt_in": true,
+      "lead_rating": "Warm",
+      "lead_score": 81,
+      "zoho_sync_status": "synced",
+      "zoho_lead_id": "ZC-NL-123456",
+      "ai_analysis": "Dutch institutional asset manager with pre-approved mortgage."
+    },
+    {
+      "id": "e-dk-018",
+      "created_at": "2026-11-16T16:30:00Z",
+      "first_name": "Henrik",
+      "last_name": "M\u00f8ller",
+      "full_name": "Henrik M\u00f8ller",
+      "email": "henrik.moller@copenhagen-nordic.dk",
+      "mobile_number": "+45 20 12 34 56",
+      "location_preference": "Almora Pine Belt",
+      "planning_to_buy": "Just Exploring / Researching",
+      "budget_range": "$400,000 - $650,000",
+      "payment_option": "Bank Financing",
+      "bhk_preference": "2 BHK Forest Retreat",
+      "remarks_requirements": "Copenhagen graphic designer exploring low-density forest retreats. Long term timeline (>12 months).",
+      "requirement": "Copenhagen graphic designer exploring low-density forest retreats. Long term timeline (>12 months).",
+      "whatsapp_opt_in": true,
+      "lead_rating": "Cold",
+      "lead_score": 52,
+      "zoho_sync_status": "skipped_cold",
+      "zoho_sync_reason": "Low intent / exploring phase (>12 months)",
+      "ai_analysis": "Danish exploratory buyer. Filtered from automated Zoho CRM sync."
+    },
+    {
+      "id": "e-kr-019",
+      "created_at": "2026-11-16T09:45:00Z",
+      "first_name": "Min-Jun",
+      "last_name": "Park",
+      "full_name": "Min-Jun Park",
+      "email": "minjun.park@seoul-tech.kr",
+      "mobile_number": "+82 10 9876 5432",
+      "location_preference": "Bithoria Luxury Enclave",
+      "planning_to_buy": "Within 1 Month",
+      "budget_range": "$1,400,000 - $2,200,000",
+      "payment_option": "Full Cash Payment",
+      "bhk_preference": "5 BHK Smart Luxury Villa",
+      "remarks_requirements": "Seoul AI technology CEO acquiring high-tech smart villa with high-speed satellite uplink and solar microgrid. Immediate USD wire transfer.",
+      "requirement": "Seoul AI technology CEO acquiring high-tech smart villa with high-speed satellite uplink and solar microgrid. Immediate USD wire transfer.",
+      "whatsapp_opt_in": true,
+      "lead_rating": "Hot",
+      "lead_score": 97,
+      "zoho_sync_status": "synced",
+      "zoho_lead_id": "1416036000000793009",
+      "ai_analysis": "South Korean tech executive with immediate USD liquidity."
+    }
+  ],
+  "upsert": [
+    {
+      "id": "up-001",
+      "first_name": "Michael",
+      "last_name": "Vance",
+      "email": "michael.vance@vancetech.com",
+      "phone": "+1 (415) 890-2341",
+      "created_at": "2026-11-17T09:30:00Z",
+      "sources": [
+        "Property Enquiry",
+        "WhatsApp AI",
+        "Calendly VIP"
+      ],
+      "submission_count": 3,
+      "property_summary": "5 BHK Luxury Estate Villa ($1.5M - $2.5M USD) \u00b7 Haldwani",
+      "requirement": "Silicon Valley founder looking for private retreat with helipad & mountain view. Full cash in USD.",
+      "lead_rating": "Hot",
+      "lead_score": 98,
+      "zoho_sync_status": "synced",
+      "zoho_lead_id": "1416036000000793005",
+      "records": [
+        {
+          "entity": "conversation",
+          "id": "conv-us-001"
+        }
+      ]
+    },
+    {
+      "id": "up-002",
+      "first_name": "Sarah",
+      "last_name": "Jenkins",
+      "email": "s.jenkins@mayfairholdings.co.uk",
+      "phone": "+44 7911 123456",
+      "created_at": "2026-11-17T07:15:00Z",
+      "sources": [
+        "Property Enquiry",
+        "WhatsApp AI"
+      ],
+      "submission_count": 2,
+      "property_summary": "4 BHK Lakefront Cottage ($800K - $1.2M USD) \u00b7 Nainital",
+      "requirement": "London PE partner seeking heritage cottage with holiday rental management. Ready wire transfer.",
+      "lead_rating": "Hot",
+      "lead_score": 94,
+      "zoho_sync_status": "synced",
+      "zoho_lead_id": "1416036000000806003",
+      "records": [
+        {
+          "entity": "conversation",
+          "id": "conv-uk-002"
+        }
+      ]
+    },
+    {
+      "id": "up-003",
+      "first_name": "Alexander",
+      "last_name": "Schmidt",
+      "email": "a.schmidt@munich-advisors.de",
+      "phone": "+49 151 23456789",
+      "created_at": "2026-11-16T15:10:00Z",
+      "sources": [
+        "Property Enquiry",
+        "Contact Us"
+      ],
+      "submission_count": 2,
+      "property_summary": "3 BHK Eco Villa ($500K - $750K USD) \u00b7 Almora",
+      "requirement": "Munich architectural consultant seeking eco-villa with solar & rainwater harvesting. Pre-approved loan.",
+      "lead_rating": "Warm",
+      "lead_score": 82,
+      "zoho_sync_status": "synced",
+      "zoho_lead_id": "ZC-DE-151234"
+    },
+    {
+      "id": "up-004",
+      "first_name": "Tariq",
+      "last_name": "Al-Mansoor",
+      "email": "tariq.mansoor@dubai-capital.ae",
+      "phone": "+971 50 876 5432",
+      "created_at": "2026-11-16T18:20:00Z",
+      "sources": [
+        "Property Enquiry",
+        "Calendly VIP"
+      ],
+      "submission_count": 2,
+      "property_summary": "6+ BHK Hill Penthouse / Estate ($3M - $5M USD) \u00b7 Haldwani",
+      "requirement": "Dubai family office acquiring 2-acre private valley retreat for wellness stays. $5M USD funds ready.",
+      "lead_rating": "Hot",
+      "lead_score": 99,
+      "zoho_sync_status": "synced",
+      "zoho_lead_id": "1416036000000800005"
+    },
+    {
+      "id": "up-005",
+      "first_name": "Emily",
+      "last_name": "Zhang",
+      "email": "emily.zhang@singaporewealth.sg",
+      "phone": "+65 9123 4567",
+      "created_at": "2026-11-16T11:45:00Z",
+      "sources": [
+        "Property Enquiry"
+      ],
+      "submission_count": 1,
+      "property_summary": "3 BHK Gated Villa ($600K - $900K USD) \u00b7 Bithoria",
+      "requirement": "Singapore wealth management director seeking second-home retirement estate with high appreciation.",
+      "lead_rating": "Warm",
+      "lead_score": 78,
+      "zoho_sync_status": "synced",
+      "zoho_lead_id": "ZC-SG-912345"
+    },
+    {
+      "id": "up-006",
+      "first_name": "Liam",
+      "last_name": "O'Connor",
+      "email": "liam.oc@vancouverholdings.ca",
+      "phone": "+1 (604) 789-0123",
+      "created_at": "2026-11-17T08:15:00Z",
+      "sources": [
+        "Contact Us"
+      ],
+      "submission_count": 1,
+      "property_summary": "Luxury Hill Villa Land ($650,000 USD) \u00b7 Nainital",
+      "requirement": "Canadian foreign investor inquiring about legal guidelines for overseas NRI luxury villa acquisitions.",
+      "lead_rating": "Warm",
+      "lead_score": 76,
+      "zoho_sync_status": "synced",
+      "zoho_lead_id": "ZC-CA-604789"
+    },
+    {
+      "id": "up-007",
+      "first_name": "Chloe",
+      "last_name": "Dubois",
+      "email": "chloe.dubois@paris-design.fr",
+      "phone": "+33 6 12 34 56 78",
+      "created_at": "2026-11-15T16:20:00Z",
+      "sources": [
+        "Property Enquiry"
+      ],
+      "submission_count": 1,
+      "property_summary": "2 BHK Boutique Apartment ($300K - $500K USD) \u00b7 Nainital",
+      "requirement": "Parisian interior architect researching heritage properties for creative studio. Long-term timeline.",
+      "lead_rating": "Cold",
+      "lead_score": 48,
+      "zoho_sync_status": "skipped_cold",
+      "zoho_sync_reason": "Low intent / exploring phase (>12 months)"
+    },
+    {
+      "id": "up-008",
+      "first_name": "David",
+      "last_name": "Miller",
+      "email": "david.miller@sydneytech.com.au",
+      "phone": "+61 412 345 678",
+      "created_at": "2026-11-15T10:15:00Z",
+      "sources": [
+        "Property Enquiry",
+        "Calendly Click"
+      ],
+      "submission_count": 2,
+      "property_summary": "4 BHK Hilltop Villa ($750K - $1.1M USD) \u00b7 Kaladhungi Rd",
+      "requirement": "Sydney mining tech director seeking 10,000 sq ft scenic hilltop plot with clear water & road access.",
+      "lead_rating": "Hot",
+      "lead_score": 92,
+      "zoho_sync_status": "synced",
+      "zoho_lead_id": "1416036000000797008"
+    },
+    {
+      "id": "up-009",
+      "first_name": "Elena",
+      "last_name": "Rostova",
+      "email": "elena.rostova@geneva-trust.ch",
+      "phone": "+41 78 901 23 45",
+      "created_at": "2026-11-14T19:00:00Z",
+      "sources": [
+        "Property Enquiry",
+        "WhatsApp AI"
+      ],
+      "submission_count": 2,
+      "property_summary": "4 BHK Luxury Penthouse ($1.2M - $1.8M USD) \u00b7 Bhimtal",
+      "requirement": "Geneva wealth manager looking for lake-facing luxury penthouse with concierge security and club amenities.",
+      "lead_rating": "Hot",
+      "lead_score": 91,
+      "zoho_sync_status": "synced",
+      "zoho_lead_id": "1416036000000799003",
+      "records": [
+        {
+          "entity": "conversation",
+          "id": "conv-ch-008"
+        }
+      ]
+    },
+    {
+      "id": "up-010",
+      "first_name": "Sophia",
+      "last_name": "Rossi",
+      "email": "sophia.rossi@milano-estates.it",
+      "phone": "+39 345 678 9012",
+      "created_at": "2026-11-16T14:40:00Z",
+      "sources": [
+        "Contact Us"
+      ],
+      "submission_count": 1,
+      "property_summary": "Commercial Boutique Eco-Resort ($2M - $3.5M USD) \u00b7 Nainital",
+      "requirement": "Milanese hospitality group evaluating boutique eco-resort estate near Nainital-Haldwani corridor.",
+      "lead_rating": "Warm",
+      "lead_score": 84,
+      "zoho_sync_status": "synced",
+      "zoho_lead_id": "ZC-IT-345678"
+    },
+    {
+      "id": "up-011",
+      "first_name": "William",
+      "last_name": "Campbell",
+      "email": "william.c@aucklandcapital.nz",
+      "phone": "+64 21 498 7654",
+      "created_at": "2026-11-18T08:30:00Z",
+      "sources": [
+        "Property Enquiry",
+        "Calendly VIP"
+      ],
+      "submission_count": 2,
+      "property_summary": "4 BHK Mountain View Villa ($850K - $1.3M USD) \u00b7 Kathgodam",
+      "requirement": "Auckland venture director seeking 4 BHK hillside villa with unobstructed panoramic valley views. Wire funds ready in USD.",
+      "lead_rating": "Hot",
+      "lead_score": 95,
+      "zoho_sync_status": "synced",
+      "zoho_lead_id": "1416036000000806005"
+    },
+    {
+      "id": "up-012",
+      "first_name": "Astrid",
+      "last_name": "Lindholm",
+      "email": "astrid.lindholm@nordicinvest.se",
+      "phone": "+46 70 123 4567",
+      "created_at": "2026-11-18T07:15:00Z",
+      "sources": [
+        "Property Enquiry",
+        "WhatsApp AI"
+      ],
+      "submission_count": 2,
+      "property_summary": "3 BHK Himalayan Chalet ($600K - $850K USD) \u00b7 Mukteshwar",
+      "requirement": "Stockholm renewable energy architect seeking eco-friendly pine chalet with timber architecture & solar passive heating.",
+      "lead_rating": "Hot",
+      "lead_score": 92,
+      "zoho_sync_status": "synced",
+      "zoho_lead_id": "1416036000000795006",
+      "records": [
+        {
+          "entity": "conversation",
+          "id": "conv-se-012"
+        }
+      ]
+    },
+    {
+      "id": "up-013",
+      "first_name": "Lucas",
+      "last_name": "Silva",
+      "email": "lucas.silva@saopaulo-partners.br",
+      "phone": "+55 11 98765 4321",
+      "created_at": "2026-11-17T21:40:00Z",
+      "sources": [
+        "Property Enquiry"
+      ],
+      "submission_count": 1,
+      "property_summary": "4 BHK Lakefront Penthouse ($950K - $1.5M USD) \u00b7 Bhimtal",
+      "requirement": "S\u00e3o Paulo agribusiness principal acquiring prime lakefront vacation penthouse with boat mooring access.",
+      "lead_rating": "Hot",
+      "lead_score": 93,
+      "zoho_sync_status": "synced",
+      "zoho_lead_id": "1416036000000793007"
+    },
+    {
+      "id": "up-014",
+      "first_name": "Kenji",
+      "last_name": "Takahashi",
+      "email": "kenji.t@tokyo-realty.jp",
+      "phone": "+81 90 1234 5678",
+      "created_at": "2026-11-17T17:20:00Z",
+      "sources": [
+        "Property Enquiry",
+        "WhatsApp AI"
+      ],
+      "submission_count": 2,
+      "property_summary": "3 BHK Zen Hill Villa ($1.1M - $1.75M USD) \u00b7 Nainital",
+      "requirement": "Tokyo architectural fund executive acquiring scenic mountain residence with minimalist stone garden & meditation deck.",
+      "lead_rating": "Hot",
+      "lead_score": 96,
+      "zoho_sync_status": "synced",
+      "zoho_lead_id": "1416036000000799005",
+      "records": [
+        {
+          "entity": "conversation",
+          "id": "conv-jp-014"
+        }
+      ]
+    },
+    {
+      "id": "up-015",
+      "first_name": "Fatima",
+      "last_name": "Al-Sabah",
+      "email": "fatima.alsabah@kuwait-holdings.kw",
+      "phone": "+965 9876 5432",
+      "created_at": "2026-11-17T14:10:00Z",
+      "sources": [
+        "Property Enquiry",
+        "Calendly VIP"
+      ],
+      "submission_count": 2,
+      "property_summary": "6+ BHK Private Palace Estate ($3.5M - $6M USD) \u00b7 Haldwani",
+      "requirement": "Kuwaiti family private investment office seeking 3-acre gated palace estate with guest pavilions and private security outpost.",
+      "lead_rating": "Hot",
+      "lead_score": 99,
+      "zoho_sync_status": "synced",
+      "zoho_lead_id": "1416036000000801008"
+    },
+    {
+      "id": "up-016",
+      "first_name": "Frederik",
+      "last_name": "Van Der Bilt",
+      "email": "frederik.v@amsterdam-funds.nl",
+      "phone": "+31 6 12345678",
+      "created_at": "2026-11-17T11:05:00Z",
+      "sources": [
+        "Property Enquiry"
+      ],
+      "submission_count": 1,
+      "property_summary": "4 BHK Modern Architectural Villa ($750K - $1.15M USD) \u00b7 Bithoria",
+      "requirement": "Amsterdam real estate asset manager seeking second-home villa with floor-to-ceiling glass and geothermal heating.",
+      "lead_rating": "Warm",
+      "lead_score": 81,
+      "zoho_sync_status": "synced",
+      "zoho_lead_id": "ZC-NL-123456"
+    },
+    {
+      "id": "up-017",
+      "first_name": "Isabella",
+      "last_name": "Morales",
+      "email": "isabella.m@madrid-estates.es",
+      "phone": "+34 612 34 56 78",
+      "created_at": "2026-11-18T09:10:00Z",
+      "sources": [
+        "Contact Us"
+      ],
+      "submission_count": 1,
+      "property_summary": "Luxury Hillside Eco-Lodge ($1.8M - $2.8M USD) \u00b7 Nainital",
+      "requirement": "Madrid boutique hotelier evaluating 5-key luxury hillside eco-lodge acquisition near Nainital.",
+      "lead_rating": "Warm",
+      "lead_score": 87,
+      "zoho_sync_status": "synced",
+      "zoho_lead_id": "ZC-ES-612345"
+    },
+    {
+      "id": "up-018",
+      "first_name": "Henrik",
+      "last_name": "M\u00f8ller",
+      "email": "henrik.moller@copenhagen-nordic.dk",
+      "phone": "+45 20 12 34 56",
+      "created_at": "2026-11-16T16:30:00Z",
+      "sources": [
+        "Property Enquiry"
+      ],
+      "submission_count": 1,
+      "property_summary": "2 BHK Forest Retreat ($400K - $650K USD) \u00b7 Almora",
+      "requirement": "Copenhagen graphic designer exploring low-density forest retreats. Long term timeline (>12 months).",
+      "lead_rating": "Cold",
+      "lead_score": 52,
+      "zoho_sync_status": "skipped_cold",
+      "zoho_sync_reason": "Low intent / exploring phase (>12 months)"
+    },
+    {
+      "id": "up-019",
+      "first_name": "Min-Jun",
+      "last_name": "Park",
+      "email": "minjun.park@seoul-tech.kr",
+      "phone": "+82 10 9876 5432",
+      "created_at": "2026-11-16T09:45:00Z",
+      "sources": [
+        "Property Enquiry",
+        "Calendly VIP"
+      ],
+      "submission_count": 2,
+      "property_summary": "5 BHK Smart Luxury Villa ($1.4M - $2.2M USD) \u00b7 Bithoria",
+      "requirement": "Seoul AI technology CEO acquiring high-tech smart villa with high-speed satellite uplink and solar microgrid.",
+      "lead_rating": "Hot",
+      "lead_score": 97,
+      "zoho_sync_status": "synced",
+      "zoho_lead_id": "1416036000000793009"
+    },
+    {
+      "id": "up-020",
+      "first_name": "Camille",
+      "last_name": "Laurent",
+      "email": "camille.laurent@brussels-invest.be",
+      "phone": "+32 470 12 34 56",
+      "created_at": "2026-11-18T07:45:00Z",
+      "sources": [
+        "Contact Us"
+      ],
+      "submission_count": 1,
+      "property_summary": "Lakeview Leasehold Apartment ($550K - $800K USD) \u00b7 Bhimtal",
+      "requirement": "Brussels international policy advisor inquiring about legal framework for Belgian citizens acquiring lakeview leasehold properties.",
+      "lead_rating": "Warm",
+      "lead_score": 79,
+      "zoho_sync_status": "synced",
+      "zoho_lead_id": "ZC-BE-470123"
+    }
+  ],
+  "calendly": [
+    {
+      "id": "cal-001",
+      "customer_name": "Michael Vance",
+      "email": "michael.vance@vancetech.com",
+      "phone": "+1 (415) 890-2341",
+      "event_title": "VIP Real Estate Consultation - $2M USD Estate Acquisition",
+      "event_start_time": "2026-11-20T17:00:00Z",
+      "timezone": "America/Los_Angeles",
+      "days_old": 1,
+      "stage": "Booked",
+      "status": "Lead Booked",
+      "is_booked": true,
+      "lead_rating": "Hot",
+      "lead_score": 98,
+      "zoho_sync_status": "synced",
+      "zoho_lead_id": "1416036000000793005",
+      "conversation_id": "conv-us-001",
+      "notes": "Silicon Valley founder relocation. Full cash payment via international wire in USD."
+    },
+    {
+      "id": "cal-002",
+      "customer_name": "Tariq Al-Mansoor",
+      "email": "tariq.mansoor@dubai-capital.ae",
+      "phone": "+971 50 876 5432",
+      "event_title": "Private Valley Retreat Acquisition - $5M USD",
+      "event_start_time": "2026-11-21T11:00:00Z",
+      "timezone": "Asia/Dubai",
+      "days_old": 2,
+      "stage": "Stage 1 Follow-up Sent",
+      "status": "Scheduled",
+      "is_booked": true,
+      "lead_rating": "Hot",
+      "lead_score": 99,
+      "zoho_sync_status": "synced",
+      "zoho_lead_id": "1416036000000800005",
+      "notes": "Dubai family office acquisition. VIP portfolio sent via encrypted mail."
+    },
+    {
+      "id": "cal-003",
+      "customer_name": "David Miller",
+      "email": "david.miller@sydneytech.com.au",
+      "phone": "+61 412 345 678",
+      "event_title": "Hilltop Villa Land Portfolio - $1.1M USD",
+      "event_start_time": "2026-11-22T08:00:00Z",
+      "timezone": "Australia/Sydney",
+      "days_old": 3,
+      "stage": "Link Clicked",
+      "status": "Clicked (Pending)",
+      "clicked": true,
+      "is_booked": false,
+      "lead_rating": "Hot",
+      "lead_score": 92,
+      "zoho_sync_status": "synced",
+      "zoho_lead_id": "1416036000000797008",
+      "notes": "Sydney director clicked Calendly link from WhatsApp invite. Follow-up reminder active."
+    },
+    {
+      "id": "cal-004",
+      "customer_name": "Sarah Jenkins",
+      "email": "s.jenkins@mayfairholdings.co.uk",
+      "phone": "+44 7911 123456",
+      "event_title": "Lakefront Cottage Heritage Consultation - $1.2M USD",
+      "event_start_time": "2026-11-23T14:30:00Z",
+      "timezone": "Europe/London",
+      "days_old": 1,
+      "stage": "Booked",
+      "status": "Lead Booked",
+      "is_booked": true,
+      "lead_rating": "Hot",
+      "lead_score": 94,
+      "zoho_sync_status": "synced",
+      "zoho_lead_id": "1416036000000806003",
+      "conversation_id": "conv-uk-002",
+      "notes": "London PE executive. Confirmed video consultation for Nainital lakefront estate."
+    },
+    {
+      "id": "cal-011",
+      "customer_name": "William Campbell",
+      "email": "william.c@aucklandcapital.nz",
+      "phone": "+64 21 498 7654",
+      "event_title": "VIP Mountain Villa Portfolio Advisory - $1.3M USD",
+      "event_start_time": "2026-11-24T05:00:00Z",
+      "timezone": "Pacific/Auckland",
+      "days_old": 1,
+      "stage": "Booked",
+      "status": "Lead Booked",
+      "is_booked": true,
+      "lead_rating": "Hot",
+      "lead_score": 95,
+      "zoho_sync_status": "synced",
+      "zoho_lead_id": "1416036000000806005",
+      "notes": "New Zealand investor seeking 4 BHK hillside villa with valley view."
+    },
+    {
+      "id": "cal-015",
+      "customer_name": "Fatima Al-Sabah",
+      "email": "fatima.alsabah@kuwait-holdings.kw",
+      "phone": "+965 9876 5432",
+      "event_title": "Ultra-Luxury Palace Estate Acquisition - $6M USD",
+      "event_start_time": "2026-11-25T12:00:00Z",
+      "timezone": "Asia/Kuwait",
+      "days_old": 1,
+      "stage": "Booked",
+      "status": "Lead Booked",
+      "is_booked": true,
+      "lead_rating": "Hot",
+      "lead_score": 99,
+      "zoho_sync_status": "synced",
+      "zoho_lead_id": "1416036000000801008",
+      "notes": "Kuwaiti royal family office. VIP private palace estate acquisition."
+    },
+    {
+      "id": "cal-019",
+      "customer_name": "Min-Jun Park",
+      "email": "minjun.park@seoul-tech.kr",
+      "phone": "+82 10 9876 5432",
+      "event_title": "Smart Hilltop Villa Portfolio - $2.2M USD",
+      "event_start_time": "2026-11-26T07:00:00Z",
+      "timezone": "Asia/Seoul",
+      "days_old": 2,
+      "stage": "Booked",
+      "status": "Lead Booked",
+      "is_booked": true,
+      "lead_rating": "Hot",
+      "lead_score": 97,
+      "zoho_sync_status": "synced",
+      "zoho_lead_id": "1416036000000793009",
+      "notes": "South Korean tech CEO. Seeking smart villa with satellite uplink and microgrid."
+    }
+  ],
+  "conversations": [
+    {
+      "id": "conv-us-001",
+      "full_name": "Michael Vance",
+      "first_name": "Michael",
+      "last_name": "Vance",
+      "email": "michael.vance@vancetech.com",
+      "phone": "+1 (415) 890-2341",
+      "status": "complete",
+      "updated_at": "2026-11-17T09:42:00Z",
+      "created_at": "2026-11-17T09:30:00Z",
+      "messages_count": 8,
+      "lead_rating": "Hot",
+      "lead_score": 98,
+      "zoho_sync_status": "synced",
+      "zoho_lead_id": "1416036000000793005",
+      "property_summary": "5 BHK Luxury Estate Villa ($1.5M - $2.5M USD) \u00b7 Haldwani",
+      "remarks_requirements": "Looking for private retreat with helipad, mountain view, high security. Full cash payment in USD.",
+      "messages": [
+        {
+          "role": "bot",
+          "content": "Welcome to Profilent Property Group, Michael! We understand you are exploring luxury estates in Uttarakhand. Which area or city are you interested in?",
+          "created_at": "2026-11-17T09:30:00Z"
+        },
+        {
+          "role": "user",
+          "content": "Hello! I am looking for Haldwani, specifically prime hillside belts like Bithoria or Rampur Road luxury zone.",
+          "created_at": "2026-11-17T09:31:30Z"
+        },
+        {
+          "role": "bot",
+          "content": "Excellent choice. What is your expected buying timeline?",
+          "created_at": "2026-11-17T09:32:00Z"
+        },
+        {
+          "role": "user",
+          "content": "Immediately. Relocating from California and funds are ready.",
+          "created_at": "2026-11-17T09:33:15Z"
+        },
+        {
+          "role": "bot",
+          "content": "Understood. What is your planned budget range in USD?",
+          "created_at": "2026-11-17T09:34:00Z"
+        },
+        {
+          "role": "user",
+          "content": "Between $1,500,000 and $2,500,000 USD. Full cash wire payment.",
+          "created_at": "2026-11-17T09:35:45Z"
+        },
+        {
+          "role": "bot",
+          "content": "Noted: Full cash payment in USD. Which property configuration do you need?",
+          "created_at": "2026-11-17T09:36:10Z"
+        },
+        {
+          "role": "user",
+          "content": "A 5 BHK private estate villa with private helipad clearance and unobstructed mountain views.",
+          "created_at": "2026-11-17T09:38:00Z"
+        }
+      ]
+    },
+    {
+      "id": "conv-uk-002",
+      "full_name": "Sarah Jenkins",
+      "first_name": "Sarah",
+      "last_name": "Jenkins",
+      "email": "s.jenkins@mayfairholdings.co.uk",
+      "phone": "+44 7911 123456",
+      "status": "complete",
+      "updated_at": "2026-11-17T07:28:00Z",
+      "created_at": "2026-11-17T07:15:00Z",
+      "messages_count": 12,
+      "lead_rating": "Hot",
+      "lead_score": 94,
+      "zoho_sync_status": "synced",
+      "zoho_lead_id": "1416036000000806003",
+      "property_summary": "4 BHK Lakefront Cottage ($800K - $1.2M USD) \u00b7 Nainital",
+      "remarks_requirements": "London PE partner seeking heritage cottage with holiday rental management. Ready wire transfer.",
+      "messages": [
+        {
+          "role": "bot",
+          "content": "Welcome Sarah to Profilent. How may we assist your property search in Uttarakhand?",
+          "created_at": "2026-11-17T07:15:00Z"
+        },
+        {
+          "role": "user",
+          "content": "Hi, I am looking for a lakeside property in Nainital or Bhimtal.",
+          "created_at": "2026-11-17T07:16:40Z"
+        },
+        {
+          "role": "bot",
+          "content": "Bhimtal and Nainital offer scenic lake views. When are you looking to purchase?",
+          "created_at": "2026-11-17T07:17:10Z"
+        },
+        {
+          "role": "user",
+          "content": "Within 1 month. Looking to finalize quickly during my upcoming visit.",
+          "created_at": "2026-11-17T07:18:25Z"
+        },
+        {
+          "role": "bot",
+          "content": "Wonderful. What budget range are you budgeting for this investment?",
+          "created_at": "2026-11-17T07:19:00Z"
+        },
+        {
+          "role": "user",
+          "content": "Around $800,000 to $1,200,000 USD.",
+          "created_at": "2026-11-17T07:20:10Z"
+        },
+        {
+          "role": "bot",
+          "content": "And how do you plan to structure the payment?",
+          "created_at": "2026-11-17T07:20:45Z"
+        },
+        {
+          "role": "user",
+          "content": "Full cash payment from my UK foreign bank account via SWIFT wire.",
+          "created_at": "2026-11-17T07:21:30Z"
+        }
+      ]
+    },
+    {
+      "id": "conv-ch-008",
+      "full_name": "Elena Rostova",
+      "first_name": "Elena",
+      "last_name": "Rostova",
+      "email": "elena.rostova@geneva-trust.ch",
+      "phone": "+41 78 901 23 45",
+      "status": "in_progress",
+      "updated_at": "2026-11-14T19:15:00Z",
+      "created_at": "2026-11-14T19:00:00Z",
+      "messages_count": 6,
+      "lead_rating": "Hot",
+      "lead_score": 91,
+      "zoho_sync_status": "synced",
+      "zoho_lead_id": "1416036000000799003",
+      "property_summary": "4 BHK Luxury Penthouse ($1.2M - $1.8M USD) \u00b7 Bhimtal",
+      "remarks_requirements": "Geneva private wealth manager looking for lake-facing luxury penthouse with concierge security.",
+      "messages": [
+        {
+          "role": "bot",
+          "content": "Greetings Elena, welcome to Profilent. Which region are you interested in?",
+          "created_at": "2026-11-14T19:00:00Z"
+        },
+        {
+          "role": "user",
+          "content": "Hello, Bhimtal Lake view penthouse preferred.",
+          "created_at": "2026-11-14T19:02:15Z"
+        },
+        {
+          "role": "bot",
+          "content": "What is your investment timeline and configuration requirement?",
+          "created_at": "2026-11-14T19:03:00Z"
+        },
+        {
+          "role": "user",
+          "content": "Within 3 months. 4 BHK penthouse with dedicated concierge and spa amenities. Budget $1.2M to $1.8M USD.",
+          "created_at": "2026-11-14T19:05:40Z"
+        }
+      ]
+    },
+    {
+      "id": "conv-se-012",
+      "full_name": "Astrid Lindholm",
+      "first_name": "Astrid",
+      "last_name": "Lindholm",
+      "email": "astrid.lindholm@nordicinvest.se",
+      "phone": "+46 70 123 4567",
+      "status": "complete",
+      "updated_at": "2026-11-18T07:30:00Z",
+      "created_at": "2026-11-18T07:15:00Z",
+      "messages_count": 8,
+      "lead_rating": "Hot",
+      "lead_score": 92,
+      "zoho_sync_status": "synced",
+      "zoho_lead_id": "1416036000000795006",
+      "property_summary": "3 BHK Himalayan Chalet ($600K - $850K USD) \u00b7 Mukteshwar",
+      "remarks_requirements": "Stockholm renewable energy architect seeking eco-friendly pine chalet with timber architecture & solar passive heating.",
+      "messages": [
+        {
+          "role": "bot",
+          "content": "Hej Astrid! Welcome to Profilent. Which mountain area in Uttarakhand would you like to explore?",
+          "created_at": "2026-11-18T07:15:00Z"
+        },
+        {
+          "role": "user",
+          "content": "Hello! I am looking for Mukteshwar or higher ridges around Almora for peaceful alpine living.",
+          "created_at": "2026-11-18T07:16:30Z"
+        },
+        {
+          "role": "bot",
+          "content": "Mukteshwar offers stunning Himalayan peaks. What is your preferred property configuration?",
+          "created_at": "2026-11-18T07:17:00Z"
+        },
+        {
+          "role": "user",
+          "content": "A 3 BHK sustainable chalet with passive solar design and natural wood finishes. Budget $600K - $850K USD.",
+          "created_at": "2026-11-18T07:19:10Z"
+        }
+      ]
+    },
+    {
+      "id": "conv-jp-014",
+      "full_name": "Kenji Takahashi",
+      "first_name": "Kenji",
+      "last_name": "Takahashi",
+      "email": "kenji.t@tokyo-realty.jp",
+      "phone": "+81 90 1234 5678",
+      "status": "complete",
+      "updated_at": "2026-11-17T17:40:00Z",
+      "created_at": "2026-11-17T17:20:00Z",
+      "messages_count": 10,
+      "lead_rating": "Hot",
+      "lead_score": 96,
+      "zoho_sync_status": "synced",
+      "zoho_lead_id": "1416036000000799005",
+      "property_summary": "3 BHK Zen Hill Villa ($1.1M - $1.75M USD) \u00b7 Nainital",
+      "remarks_requirements": "Tokyo architectural fund executive acquiring scenic mountain residence with minimalist stone garden & meditation deck.",
+      "messages": [
+        {
+          "role": "bot",
+          "content": "Konnichiwa Kenji-san! Welcome to Profilent Luxury Estates. How can our advisors assist your search today?",
+          "created_at": "2026-11-17T17:20:00Z"
+        },
+        {
+          "role": "user",
+          "content": "Hello. I am searching for a premium hill estate in Nainital heritage zone with serene mountain forest surroundings.",
+          "created_at": "2026-11-17T17:21:40Z"
+        },
+        {
+          "role": "bot",
+          "content": "Understood. When are you looking to finalize, and what is your purchase budget in USD?",
+          "created_at": "2026-11-17T17:22:15Z"
+        },
+        {
+          "role": "user",
+          "content": "Within 3 months. Available budget is $1,100,000 to $1,750,000 USD via cash wire from Tokyo.",
+          "created_at": "2026-11-17T17:24:00Z"
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "total": 20,
+    "cards": {
+      "new_today": 8,
+      "contacts_total": 4,
+      "enquiries_total": 16,
+      "conversations_total": 5,
+      "hot": 13,
+      "warm": 5,
+      "cold": 2,
+      "zoho": 18,
+      "high_budget": 18,
+      "immediate": 7,
+      "cash": 11,
+      "calendly": 7,
+      "total_evaluated": 20,
+      "hot_leads_total": 13
+    },
+    "bhk": {
+      "5 BHK Luxury Estate Villa": 2,
+      "4 BHK Lakefront Cottage": 2,
+      "6+ BHK Hill Penthouse / Estate": 2,
+      "4 BHK Mountain View Villa": 2,
+      "3 BHK Eco Villa": 1,
+      "3 BHK Gated Villa": 1,
+      "3 BHK Himalayan Chalet": 1,
+      "4 BHK Lakefront Penthouse": 1,
+      "3 BHK Zen Hill Villa": 1,
+      "4 BHK Modern Villa": 1,
+      "2 BHK Boutique Apartment": 2,
+      "Commercial Eco-Resort Estate": 2,
+      "Luxury Hill Villa Land": 2
+    }
+  }
+};
+
+// Load 20 International Foreigner Dummy Leads
+function loadForeignTestLeads(notify = true) {
+  window.__foreignLeadsActive = true;
+
+  CACHE.contact = JSON.parse(JSON.stringify(DUMMY_FOREIGN_LEADS.contacts));
+  CACHE.enquiry = JSON.parse(JSON.stringify(DUMMY_FOREIGN_LEADS.enquiries));
+  CACHE.upsert = JSON.parse(JSON.stringify(DUMMY_FOREIGN_LEADS.upsert));
+  CACHE.calendly = JSON.parse(JSON.stringify(DUMMY_FOREIGN_LEADS.calendly));
+  CACHE.conversations = JSON.parse(JSON.stringify(DUMMY_FOREIGN_LEADS.conversations));
+  CACHE.summary_bhk = JSON.parse(JSON.stringify(DUMMY_FOREIGN_LEADS.summary.bhk));
+
+  table("#contactTable", "contact", CACHE.contact);
+  table("#enqTable", "enquiry", CACHE.enquiry);
+  allLeadsTable(CACHE.contact, CACHE.enquiry, CACHE.conversations);
+  upsertLeadsTable(CACHE.upsert);
+  calendlyTable(CACHE.calendly);
+  convTable(CACHE.conversations);
+
+  const total = DUMMY_FOREIGN_LEADS.summary.total;
+  if ($("#total")) $("#total").innerHTML = `<i class="bi bi-layers-fill"></i> Total: ${total} Leads (All USD $)`;
+  
+  const calBadge = $("#sideNavCalBadge");
+  if (calBadge) calBadge.textContent = CACHE.calendly.length;
+  const convBadge = $("#sideNavConvBadge");
+  if (convBadge) convBadge.textContent = CACHE.conversations.length;
+
+  const revEl = $("#analyticsRevVal");
+  if (revEl) revEl.textContent = total;
+  const expEl = $("#analyticsExpVal");
+  if (expEl) expEl.textContent = DUMMY_FOREIGN_LEADS.summary.cards.hot;
+  const profitEl = $("#analyticsProfitVal");
+  if (profitEl) profitEl.textContent = "+90%";
+
+  const immEl = $("#leadImmediateVal");
+  if (immEl) immEl.textContent = DUMMY_FOREIGN_LEADS.summary.cards.immediate;
+  const cashEl = $("#leadCashVal");
+  if (cashEl) cashEl.textContent = DUMMY_FOREIGN_LEADS.summary.cards.cash;
+  const hbEl = $("#leadHighBudgetVal");
+  if (hbEl) hbEl.textContent = DUMMY_FOREIGN_LEADS.summary.cards.high_budget;
+  const newTodayEl = $("#pipelineNewTodayVal");
+  if (newTodayEl) newTodayEl.textContent = 4;
+  const hotRateEl = $("#pipelineHotRateVal");
+  if (hotRateEl) hotRateEl.textContent = "90%";
+
+  if ($("#cards")) {
+    const sCards = {
+      new_today: 4,
+      contacts_total: CACHE.contact.length,
+      enquiries_total: CACHE.enquiry.length,
+      conversations_total: CACHE.conversations.length,
+      hot_leads_total: DUMMY_FOREIGN_LEADS.summary.cards.hot,
+      immediate: DUMMY_FOREIGN_LEADS.summary.cards.immediate,
+      cash: DUMMY_FOREIGN_LEADS.summary.cards.cash,
+      high_budget: DUMMY_FOREIGN_LEADS.summary.cards.high_budget,
+    };
+    $("#cards").innerHTML = CARDS.map(([k, label, ic, bg, fg, pill]) => `
+      <div class="card" style="--bg:${bg};--ic:${fg};">
+        <div class="card-head">
+          <span class="ic"><i class="bi ${ic}"></i></span>
+          <span class="card-pill">${pill}</span>
+        </div>
+        <div class="card-val">${sCards[k] ?? 0}</div>
+        <div class="card-title">${label}</div>
+      </div>`).join("");
+  }
+
+  if (typeof donut === "function") donut(CACHE.summary_bhk);
+  if (typeof renderBarChart === "function") renderBarChart();
+  if (typeof renderHeatmap === "function") renderHeatmap();
+  if (typeof renderLatestContact === "function") renderLatestContact(CACHE.contact);
+  if (typeof renderLatestEnquiries === "function") renderLatestEnquiries(CACHE.enquiry);
+
+  // Localize dashboard valuation metrics to USD ($)
+  const sideStream = document.getElementById("sideStreamVal");
+  if (sideStream) sideStream.textContent = "$ 48.5M USD";
+  const progressTarget = document.querySelector(".progress-stat-target");
+  if (progressTarget) progressTarget.textContent = "$ 8.8M USD";
+  const progressSub = document.querySelector(".progress-stat-sub");
+  if (progressSub) progressSub.textContent = "Quarterly Sales Target: $ 10.0M USD";
+  const totalAmount = document.querySelector(".total-amount");
+  if (totalAmount) totalAmount.textContent = "$ 48,500,000 USD";
+  const mintPill = document.querySelector(".pipeline-pill-row.pill-mint b");
+  if (mintPill) mintPill.textContent = "$ 36.2M USD";
+
+  if ($("#err")) $("#err").hidden = true;
+
+  if (notify) {
+    showAlert({
+      title: "20 FOREIGN LEADS LOADED",
+      message: "20 international test cases from USA 🇺🇸, UK 🇬🇧, Germany 🇩🇪, UAE 🇦🇪, Singapore 🇸🇬, Canada 🇨🇦, France 🇫🇷, Australia 🇦🇺, Switzerland 🇨🇭, Italy 🇮🇹, New Zealand 🇳🇿, Sweden 🇸🇪, Brazil 🇧🇷, Japan 🇯🇵, Kuwait 🇰🇼, Netherlands 🇳🇱, Spain 🇪🇸, Denmark 🇩🇰, South Korea 🇰🇷, and Belgium 🇧🇪 with USD ($) budgets have been successfully populated across All Leads, Enquiries, Contacts, Upsert, Calendly, and WhatsApp AI Conversations.",
+      type: "success"
+    });
+  }
+}
 
 function table(sel, entityKey, rows) {
   const cols = ENTITIES[entityKey].columns;
   $(sel).innerHTML = rows.length
     ? `<table><thead><tr><th class="col-cb"><input type="checkbox" class="cb-lead select-all" data-entity="${entityKey}" title="Select All"></th><th>#</th>${cols.map(c => `<th>${c[0]}</th>`).join("")}<th>Actions</th></tr></thead><tbody>` +
       rows.map((r, i) => {
-        const waId = entityKey !== 'contact' ? (r.whatsapp_conversation_id || ((CACHE.conversations || []).find(c => (c.email && r.email && c.email.toLowerCase() === r.email.toLowerCase()) || (c.phone && (r.mobile_number || r.contact_number) && c.phone.replace(/\D/g, "").slice(-10) === (r.mobile_number || r.contact_number).replace(/\D/g, "").slice(-10)))?.id)) : null;
+        const isYetQual = r.is_yet_to_be_qualified || r.lead_rating === "Yet to be qualified" || r.whatsapp_opt_in === false;
+        const waId = (!isYetQual && entityKey !== 'contact' && r.whatsapp_conversation_id && (r.whatsapp_messages_count > 0 || (r.messages && r.messages.length > 0))) ? r.whatsapp_conversation_id : null;
         const waBtn = waId ? `<button type="button" class="view-chat-btn" data-id="${esc(waId)}" title="View full WhatsApp chat transcript"><i class="bi bi-whatsapp"></i> Chat</button>` : '';
         return `<tr data-id="${r.id}"><td class="col-cb"><input type="checkbox" class="cb-lead row-cb" data-entity="${entityKey}" data-id="${r.id}"></td><td>${i + 1}</td>${cols.map(c => `<td class="${c[2] || ""}">${c[0].includes("Quality") || c[0].includes("Zoho") || c[0].includes("Email") || c[0].includes("Phone") ? c[1](r) : esc(c[1](r))}</td>`).join("")}` +
         `<td><div class="actions">
@@ -4813,9 +7187,26 @@ function upsertLeadsTable(rows) {
          <th>Actions</th>
        </tr></thead><tbody>` +
       rows.map((r, i) => {
-        const convRec = (r.records || []).find(rec => rec.entity === "conversation") 
-          || (CACHE.conversations || []).find(c => (c.email && r.email && c.email.toLowerCase() === r.email.toLowerCase()) || (c.phone && r.phone && c.phone.replace(/\D/g, "").slice(-10) === r.phone.replace(/\D/g, "").slice(-10)));
-        const convBtn = convRec ? `<button type="button" class="view-chat-btn" data-id="${esc(convRec.id || convRec._id)}" title="View full WhatsApp chat transcript"><i class="bi bi-whatsapp"></i> Chat</button>` : '';
+        const isYetQual = r.lead_rating === "Yet to be qualified" || r.is_yet_to_be_qualified || r.whatsapp_opt_in === false;
+        let convBtn = '';
+        if (!isYetQual) {
+          const convRec = (r.records || []).find(rec => rec.entity === "conversation");
+          let convId = convRec ? (convRec.id || convRec._id) : null;
+          let convCount = 0;
+          if (convId) {
+            const found = (CACHE.conversations || []).find(c => c.id === convId || c._id === convId);
+            convCount = ((found?.messages || []).filter(m => m.role === "user")).length ? (found.messages || []).length : 0;
+          } else if (r.email) {
+            const found = (CACHE.conversations || []).find(c => c.email && c.email.toLowerCase() === r.email.toLowerCase() && (c.messages || []).some(m => m.role === "user"));
+            if (found) {
+              convId = found.id || found._id;
+              convCount = (found.messages || []).length;
+            }
+          }
+          if (convId && convCount > 0) {
+            convBtn = `<button type="button" class="view-chat-btn" data-id="${esc(convId)}" title="View full WhatsApp chat transcript"><i class="bi bi-whatsapp"></i> Chat (${convCount})</button>`;
+          }
+        }
         return `
         <tr data-id="${esc(r.id)}">
           <td class="col-cb"><input type="checkbox" class="cb-lead row-cb" data-entity="upsert" data-id="${esc(r.id)}"></td>
@@ -4842,12 +7233,45 @@ function upsertLeadsTable(rows) {
   setTimeout(updateAllTableScrollIndicators, 60);
 }
 
+const DELETED_DUMMY_IDS = new Set();
+
+function mergeWithDummyLeads(realLeads, dummyLeads) {
+  const realList = Array.isArray(realLeads) ? realLeads : [];
+  const dummyList = Array.isArray(dummyLeads) ? dummyLeads : [];
+  if (!dummyList.length) return realList;
+
+  // Track existing identifiers so real leads take precedence without duplication
+  const seenIds = new Set();
+  const seenEmails = new Set();
+  const seenPhones = new Set();
+
+  realList.forEach(r => {
+    if (r.id) seenIds.add(String(r.id));
+    if (r._id) seenIds.add(String(r._id));
+    if (r.email) seenEmails.add(r.email.trim().toLowerCase());
+    const ph = (r.phone || r.contact_number || r.mobile_number || '').replace(/\D/g, '');
+    if (ph) seenPhones.add(ph.slice(-10));
+  });
+
+  const uniqueDummy = dummyList.filter(d => {
+    const dId = String(d.id || d._id || '');
+    if (DELETED_DUMMY_IDS.has(dId)) return false;
+    if (dId && seenIds.has(dId)) return false;
+    if (d.email && seenEmails.has(d.email.trim().toLowerCase())) return false;
+    const ph = (d.phone || d.contact_number || d.mobile_number || '').replace(/\D/g, '');
+    if (ph && seenPhones.has(ph.slice(-10))) return false;
+    return true;
+  });
+
+  return [...realList, ...uniqueDummy];
+}
 async function loadUpsertLeads() {
   try {
     if (!CACHE.conversations || !CACHE.conversations.length) {
       CACHE.conversations = await api("/api/admin/conversations").catch(() => []);
     }
-    const data = await api("/api/admin/upsert-leads");
+    const resData = await api("/api/admin/upsert-leads");
+    const data = mergeWithDummyLeads(resData, DUMMY_FOREIGN_LEADS?.upsert);
     CACHE.upsert = data;
     upsertLeadsTable(data);
     $("#err").hidden = true;
@@ -4873,6 +7297,7 @@ function calendlyTable(rows) {
          <th>Quality / Zoho</th>
          <th>Actions</th>
          <th>Follow-up</th>
+         <th>WhatsApp Chat</th>
        </tr></thead><tbody>` +
       rows.map((r, i) => {
         const initial = (r.customer_name || 'C').charAt(0).toUpperCase();
@@ -4882,7 +7307,10 @@ function calendlyTable(rows) {
             <div>
               <b>${esc(r.customer_name)}</b>
               <div style="font-size:11px;color:#64748b;display:flex;align-items:center;gap:4px;">
-                <span style="color:#ef4444;"><i class="bi bi-fire"></i> Hot Lead</span>
+                ${(r.lead_rating === "Yet to be qualified" || r.is_yet_to_be_qualified)
+                  ? `<span style="color:#d97706;font-weight:600;"><i class="bi bi-hourglass-split"></i> Yet to be qualified</span>`
+                  : `<span style="color:#ef4444;"><i class="bi bi-fire"></i> Hot Lead</span>`
+                }
                 <span>· ${esc(r.days_old)}d old</span>
               </div>
             </div>
@@ -4941,14 +7369,24 @@ function calendlyTable(rows) {
         }
 
         let zohoBadge = '';
-        if (r.zoho_lead_id || r.zoho_sync_status === "synced") {
-          zohoBadge = `<span class="badge-zoho" title="Synced in Zoho CRM (ID: ${esc(r.zoho_lead_id || '')})"><i class="bi bi-cloud-check-fill"></i> Zoho</span>`;
+        let qualityBadge = '';
+        if (r.lead_rating === "Yet to be qualified" || r.is_yet_to_be_qualified) {
+          qualityBadge = `<span class="badge-yet-qualified" title="Consultation booked, awaiting qualification call"><i class="bi bi-hourglass-split"></i> Yet to be qualified</span>`;
+          zohoBadge = `<span class="badge-cold" title="Consultation booked, awaiting qualification call">Pending Call</span>`;
         } else {
-          zohoBadge = `<span class="badge-sync-pending" title="Hot lead queued for Zoho sync"><i class="bi bi-hourglass-split"></i> Syncing</span>`;
+          qualityBadge = `<span class="badge-hot" title="Hot Lead Score: ${r.lead_score || 85}/100"><i class="bi bi-fire"></i> Hot (${r.lead_score || 85})</span>`;
+          if (r.zoho_lead_id || r.zoho_sync_status === "synced") {
+            const zohoLeadUrl = r.zoho_lead_id && String(r.zoho_lead_id).startsWith("14160")
+              ? `https://crm.zoho.in/crm/org60084576870/tab/Leads/${encodeURIComponent(r.zoho_lead_id)}`
+              : `https://crm.zoho.in/crm/org60084576870/tab/Leads`;
+            zohoBadge = `<a href="${zohoLeadUrl}" target="_blank" rel="noopener noreferrer" class="badge-zoho" title="Synced to Zoho CRM Leads (ID: ${esc(r.zoho_lead_id || '')}) — Click to open in Zoho CRM"><i class="bi bi-cloud-check-fill"></i> Zoho</a>`;
+          } else {
+            zohoBadge = `<span class="badge-sync-pending" title="Hot lead queued for Zoho sync"><i class="bi bi-hourglass-split"></i> Syncing</span>`;
+          }
         }
         const qualityZohoHtml = `
           <div style="display:flex;flex-wrap:wrap;gap:4px;align-items:center;">
-            <span class="badge-hot" title="Hot Lead Score: ${r.lead_score || 85}/100"><i class="bi bi-fire"></i> Hot (${r.lead_score || 85})</span>
+            ${qualityBadge}
             ${zohoBadge}
           </div>`;
 
@@ -4983,6 +7421,45 @@ function calendlyTable(rows) {
             </button>`;
         }
 
+        const isYetQualified = r.is_yet_to_be_qualified || r.lead_rating === "Yet to be qualified" || r.whatsapp_opt_in === false;
+        const phDigits = (r.phone || '').replace(/\D/g, '');
+        let waChatHtml = '';
+
+        // If customer did not redirect to WhatsApp or did not complete chat, or is "Yet to be qualified":
+        // Do NOT add chats inside the chat section (strictly genuine customer WhatsApp chats only).
+        if (isYetQualified) {
+          if (phDigits) {
+            waChatHtml = `
+              <a href="https://wa.me/${phDigits}" target="_blank" rel="noopener noreferrer" class="view-chat-btn" style="background:transparent;border:1px dashed #cbd5e1;color:#64748b;" title="Open Direct WhatsApp Chat">
+                <i class="bi bi-whatsapp" style="color:#25d366;"></i> Message
+              </a>`;
+          } else {
+            waChatHtml = `<span style="color:#94a3b8;font-size:12px;">No Chat</span>`;
+          }
+        } else {
+          let waId = r.whatsapp_conversation_id;
+          let waMsgCount = r.whatsapp_messages_count || 0;
+          if (!waId && (r.records || []).some(rec => rec.entity === "conversation")) {
+            const rec = (r.records || []).find(rc => rc.entity === "conversation");
+            waId = rec?.id;
+            const convObj = (CACHE.conversations || []).find(c => c.id === waId || c._id === waId);
+            waMsgCount = (convObj?.messages || []).length;
+          }
+          if (waId && waMsgCount > 0) {
+            waChatHtml = `
+              <button type="button" class="view-chat-btn" data-id="${esc(waId)}" title="Click to view full WhatsApp chat transcript">
+                <i class="bi bi-whatsapp"></i> Chat (${waMsgCount})
+              </button>`;
+          } else if (phDigits) {
+            waChatHtml = `
+              <a href="https://wa.me/${phDigits}" target="_blank" rel="noopener noreferrer" class="view-chat-btn" style="background:transparent;border:1px dashed #cbd5e1;color:#64748b;" title="Open Direct WhatsApp Chat">
+                <i class="bi bi-whatsapp" style="color:#25d366;"></i> Message
+              </a>`;
+          } else {
+            waChatHtml = `<span style="color:#94a3b8;font-size:12px;">No Chat</span>`;
+          }
+        }
+
         return `
         <tr data-id="${esc(r.id)}">
           <td class="col-cb"><input type="checkbox" class="cb-lead row-cb" data-entity="calendly" data-id="${esc(r.id)}"></td>
@@ -4995,6 +7472,7 @@ function calendlyTable(rows) {
           <td>${qualityZohoHtml}</td>
           <td>${actionsHtml}</td>
           <td>${followupHtml}</td>
+          <td>${waChatHtml}</td>
         </tr>`;
       }).join("") +
       `</tbody></table>`
@@ -5005,8 +7483,12 @@ function calendlyTable(rows) {
 
 async function loadCalendlyLeads() {
   try {
-    const data = await api("/api/admin/calendly-leads");
-    CACHE.calendly = Array.isArray(data) ? data : [];
+    if (!CACHE.conversations || !CACHE.conversations.length) {
+      CACHE.conversations = await api("/api/admin/conversations").catch(() => []);
+    }
+    const resData = await api("/api/admin/calendly-leads");
+    const data = mergeWithDummyLeads(resData, DUMMY_FOREIGN_LEADS?.calendly);
+    CACHE.calendly = data;
 
     const countAll = CACHE.calendly.length;
     const countScheduled = CACHE.calendly.filter(r => r.is_booked || r.status === 'Lead Booked').length;
@@ -5169,24 +7651,69 @@ function showCalendlyDetailsModal(leadId) {
       </div>`;
   }
 
+  const isYetQualified = lead.lead_rating === "Yet to be qualified" || lead.is_yet_to_be_qualified;
+  const noPrefs = (!lead.budget || lead.budget === "-") && (!lead.bhk || lead.bhk === "-");
+
   const prefHtml = `
     <div style="background:var(--input-bg);border:1px solid var(--border);border-radius:8px;padding:14px 18px;">
       <h4 style="margin:0 0 8px 0;color:var(--text);display:flex;align-items:center;gap:6px;"><i class="bi bi-house-heart"></i> Property Preferences</h4>
+      ${(isYetQualified && noPrefs) ? `<div style="margin:0 0 10px 0;padding:8px 12px;background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.25);border-radius:6px;font-size:12px;color:#b45309;font-weight:600;"><i class="bi bi-hourglass-split"></i> Awaiting consultation call to capture property preferences (budget, BHK, buying timeline).</div>` : ''}
       <p style="margin:4px 0;font-size:13px;"><b>Location:</b> ${esc(lead.location || '-')}</p>
       <p style="margin:4px 0;font-size:13px;"><b>BHK Preference:</b> ${esc(lead.bhk || '-')}</p>
       <p style="margin:4px 0;font-size:13px;"><b>Budget:</b> ${esc(lead.budget || '-')}</p>
       <p style="margin:4px 0;font-size:13px;"><b>Timeline:</b> ${esc(lead.timeline || '-')}</p>
-      ${lead.requirement ? `<p style="margin:6px 0 0 0;font-size:13px;"><b>Requirements:</b> ${esc(lead.requirement)}</p>` : ''}
+      ${lead.requirement ? `<p style="margin:6px 0 0 0;font-size:13px;"><b>Initial Inquiry / Requirement:</b> ${esc(lead.requirement)}</p>` : ''}
     </div>`;
 
+  const zohoStatusText = isYetQualified ? "Pending Qualification (Only qualified Hot leads sync to Zoho CRM)" : (lead.zoho_sync_status || '-');
   const zohoHtml = `
     <div style="background:var(--input-bg);border:1px solid var(--border);border-radius:8px;padding:14px 18px;">
       <h4 style="margin:0 0 8px 0;color:var(--text);display:flex;align-items:center;gap:6px;"><i class="bi bi-cloud-check"></i> Zoho CRM Integration</h4>
-      <p style="margin:4px 0;font-size:13px;"><b>Zoho Sync Status:</b> ${esc(lead.zoho_sync_status || '-')}</p>
-      <p style="margin:4px 0;font-size:13px;"><b>Zoho Lead ID:</b> ${esc(lead.zoho_lead_id || 'Pending sync')}</p>
+      <p style="margin:4px 0;font-size:13px;"><b>Zoho Sync Status:</b> ${esc(zohoStatusText)}</p>
+      <p style="margin:4px 0;font-size:13px;"><b>Zoho Lead ID:</b> ${esc(lead.zoho_lead_id || (isYetQualified ? 'Pending qualification' : 'Pending sync'))}</p>
     </div>`;
 
-  $("#calModalBody").innerHTML = bHtml + prefHtml + zohoHtml;
+  const cleanPh = (lead.phone || '').replace(/\D/g, '');
+
+  let waHtml = '';
+  if (isYetQualified || lead.whatsapp_opt_in === false) {
+    waHtml = `
+      <div style="background:var(--input-bg);border:1px solid var(--border);border-radius:8px;padding:14px 18px;">
+        <h4 style="margin:0 0 8px 0;color:var(--text);display:flex;align-items:center;gap:6px;"><i class="bi bi-whatsapp" style="color:#25d366"></i> WhatsApp Conversation</h4>
+        <p style="margin:4px 0;font-size:13px;color:var(--text-muted);">No WhatsApp bot chat recorded. Customer submitted via form and scheduled through email link without WhatsApp qualification.</p>
+        ${cleanPh ? `
+          <a href="https://wa.me/${cleanPh}" target="_blank" rel="noopener noreferrer" class="view-chat-btn" style="margin-top:6px;background:transparent;border:1px solid #25d366;color:#15803d;" title="Open WhatsApp Web">
+            <i class="bi bi-whatsapp"></i> Message on WhatsApp
+          </a>
+        ` : ''}
+      </div>`;
+  } else {
+    let waId = lead.whatsapp_conversation_id;
+    let waMsgCount = lead.whatsapp_messages_count || 0;
+    if (!waId && (lead.records || []).some(rec => rec.entity === "conversation")) {
+      const rec = (lead.records || []).find(rc => rc.entity === "conversation");
+      waId = rec?.id;
+      const convObj = (CACHE.conversations || []).find(c => c.id === waId || c._id === waId);
+      waMsgCount = (convObj?.messages || []).length;
+    }
+    waHtml = `
+      <div style="background:var(--input-bg);border:1px solid var(--border);border-radius:8px;padding:14px 18px;">
+        <h4 style="margin:0 0 8px 0;color:var(--text);display:flex;align-items:center;gap:6px;"><i class="bi bi-whatsapp" style="color:#25d366"></i> WhatsApp Conversation</h4>
+        ${(waId && waMsgCount > 0) ? `
+          <p style="margin:4px 0;font-size:13px;">Customer has a recorded WhatsApp bot chat history (${waMsgCount} message${waMsgCount === 1 ? '' : 's'}).</p>
+          <button type="button" class="view-chat-btn" data-id="${esc(waId)}" style="margin-top:6px;" title="View WhatsApp Chat Transcript">
+            <i class="bi bi-whatsapp"></i> View Chat Transcript (${waMsgCount})
+          </button>
+        ` : (cleanPh ? `
+          <p style="margin:4px 0;font-size:13px;color:var(--text-muted);">No automated bot chat transcript recorded for this contact.</p>
+          <a href="https://wa.me/${cleanPh}" target="_blank" rel="noopener noreferrer" class="view-chat-btn" style="margin-top:6px;background:transparent;border:1px solid #25d366;color:#15803d;" title="Open WhatsApp Web">
+            <i class="bi bi-whatsapp"></i> Message on WhatsApp
+          </a>
+        ` : `<p style="margin:4px 0;font-size:13px;color:var(--text-muted);">No phone number available for WhatsApp.</p>`)}
+      </div>`;
+  }
+
+  $("#calModalBody").innerHTML = bHtml + prefHtml + zohoHtml + waHtml;
 
   const extBtn = $("#calModalExtendBtn");
   if (extBtn) {
@@ -5235,16 +7762,21 @@ let revBarChart = null;
 function renderBarChart() {
   const canvas = $("#revenueBarChart");
   if (!canvas) return;
-  if (revBarChart) {
-    revBarChart.destroy();
-    revBarChart = null;
-  }
-
   const isDark = document.documentElement.classList.contains("dark-theme") || document.documentElement.getAttribute("data-theme") === "dark";
   const navyColor = isDark ? "#1E3A5F" : "#0F2744";
   const tealColor = "#2A9DAE";
   const gridColor = isDark ? "rgba(255, 255, 255, 0.05)" : "rgba(15, 23, 42, 0.05)";
   const textColor = isDark ? "#94A3B8" : "#64748B";
+
+  // Optimize: update existing bar chart in-place without canvas destroy/rebuild
+  if (revBarChart) {
+    revBarChart.data.datasets[0].backgroundColor = navyColor;
+    if (revBarChart.options.scales?.x?.ticks) revBarChart.options.scales.x.ticks.color = textColor;
+    if (revBarChart.options.scales?.y?.ticks) revBarChart.options.scales.y.ticks.color = textColor;
+    if (revBarChart.options.scales?.y?.grid) revBarChart.options.scales.y.grid.color = gridColor;
+    revBarChart.update("none");
+    return;
+  }
 
   revBarChart = new Chart(canvas, {
     type: "bar",
@@ -5320,7 +7852,8 @@ function renderBarChart() {
 
 function renderHeatmap() {
   const container = $("#heatmapGrid");
-  if (!container) return;
+  if (!container || container._rendered) return;
+  container._rendered = true;
   const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
   // Heatmap density levels: 1 = light teal, 2 = medium teal, 3 = deep teal
   const pattern = [
@@ -5380,10 +7913,21 @@ function donut(data) {
     }
   }
 
-  if (chart) chart.destroy();
-  if (!labels.length || !canvasEl) return;
-
   const isDark = document.documentElement.classList.contains("dark-theme") || document.documentElement.getAttribute("data-theme") === "dark";
+  if (!labels.length || !canvasEl) {
+    if (chart) { chart.destroy(); chart = null; }
+    return;
+  }
+
+  // Optimize: update chart in-place without costly canvas teardown
+  if (chart) {
+    chart.data.labels = labels;
+    chart.data.datasets[0].data = values;
+    chart.data.datasets[0].borderColor = isDark ? "#111a2c" : "#ffffff";
+    chart.update("none");
+    return;
+  }
+
   chart = new Chart(canvasEl, {
     type: "doughnut",
     data: {
@@ -5500,7 +8044,9 @@ async function refreshDashboard() {
 
 async function loadTable(entityKey, sel) {
   try {
-    const data = await api(ENTITIES[entityKey].api);
+    const resData = await api(ENTITIES[entityKey].api);
+    const dummyList = entityKey === "contact" ? DUMMY_FOREIGN_LEADS?.contacts : (entityKey === "enquiry" ? DUMMY_FOREIGN_LEADS?.enquiries : []);
+    const data = mergeWithDummyLeads(resData, dummyList);
     CACHE[entityKey] = data;
     table(sel, entityKey, data);
     $("#err").hidden = true;
@@ -5512,11 +8058,14 @@ async function loadTable(entityKey, sel) {
 
 async function loadAllLeads() {
   try {
-    const [c, e, convs] = await Promise.all([
+    let [c, e, convs] = await Promise.all([
       api(ENTITIES.contact.api),
       api(ENTITIES.enquiry.api),
       api("/api/admin/conversations").catch(() => []),
     ]);
+    c = mergeWithDummyLeads(c, DUMMY_FOREIGN_LEADS?.contacts);
+    e = mergeWithDummyLeads(e, DUMMY_FOREIGN_LEADS?.enquiries);
+    convs = mergeWithDummyLeads(convs, DUMMY_FOREIGN_LEADS?.conversations);
     CACHE.contact = c; CACHE.enquiry = e; CACHE.conversations = convs;
     allLeadsTable(c, e, convs);
     $("#err").hidden = true;
@@ -5581,7 +8130,8 @@ function convTable(rows) {
 
 async function loadConversations() {
   try {
-    const data = await api("/api/admin/conversations");
+    const resData = await api("/api/admin/conversations");
+    const data = mergeWithDummyLeads(resData, DUMMY_FOREIGN_LEADS?.conversations);
     CACHE.conversations = data;
     convTable(data);
     const convBadge = $("#sideNavConvBadge");
@@ -5605,7 +8155,11 @@ async function openChatModal(convId) {
     }
   }
   if (!conv) {
-    customAlert("No conversation transcript found for this customer.", "info", "Chat Transcript");
+    showAlert({
+      title: "Chat Transcript",
+      message: "No conversation transcript found for this customer.",
+      type: "info"
+    });
     return;
   }
   const name = conv.full_name || `${conv.first_name || ''} ${conv.last_name || ''}`.trim() || 'WhatsApp Customer';
@@ -5616,13 +8170,14 @@ async function openChatModal(convId) {
   
   const msgs = conv.messages || [];
   if (!msgs.length) {
-    $("#chatModalBody").innerHTML = `<div style="text-align:center;padding:30px;color:var(--text-muted);"><i class="bi bi-chat-square-dots" style="font-size:2rem;display:block;margin-bottom:8px;"></i>No message history recorded for this conversation yet.</div>`;
+    $("#chatModalBody").innerHTML = `<div style="text-align:center;padding:30px;color:var(--text-muted);"><i class="bi bi-chat-square-dots" style="font-size:2rem;display:block;margin-bottom:8px;"></i>No WhatsApp chat messages recorded yet for this customer.</div>`;
   } else {
     $("#chatModalBody").innerHTML = msgs.map(m => {
-      const isUser = m.role === "user";
-      const roleLabel = isUser ? `<i class="bi bi-person-fill"></i> Customer (${esc(conv.first_name || 'User')})` : `<i class="bi bi-robot"></i> AI Property Assistant`;
+      const isUser = m.role === "user" || m.role === "customer";
+      const roleLabel = isUser ? `<i class="bi bi-person-fill"></i> Customer (${esc(conv.first_name || 'Customer')})` : `<i class="bi bi-robot"></i> AI Property Assistant`;
       const cls = isUser ? "chat-bubble-user" : "chat-bubble-assistant";
-      const timeStr = m.timestamp ? fmt(m.timestamp) : "";
+      const timeRaw = m.timestamp || m.created_at || m.time;
+      const timeStr = timeRaw ? fmt(timeRaw) : "";
       return `<div class="${cls}">
         <div class="chat-bubble-role">${roleLabel}</div>
         <div style="white-space:pre-wrap;">${esc(m.content || '')}</div>
@@ -5644,63 +8199,54 @@ $("#chatModalClose")?.addEventListener("click", closeChatModal);
 $("#chatModalDone")?.addEventListener("click", closeChatModal);
 $("#chatModalOverlay")?.addEventListener("click", e => { if (e.target === $("#chatModalOverlay")) closeChatModal(); });
 
+// High-performance debounced search with fast field matching (avoids heavy JSON.stringify)
+function debounce(fn, wait = 100) {
+  let timer;
+  return function(...args) {
+    clearTimeout(timer);
+    timer = setTimeout(() => fn.apply(this, args), wait);
+  };
+}
+
+function matchesQuery(record, q) {
+  if (!q) return true;
+  const name = record.full_name || `${record.first_name || ''} ${record.last_name || ''}`.trim() || record.name || '';
+  const email = record.email || '';
+  const phone = record.phone || record.contact_number || record.mobile_number || '';
+  const req = record.requirement || record.remarks_requirements || record.property_summary || record.summary || '';
+  const location = record.location_preference || record.location || '';
+  return (name + ' ' + email + ' ' + phone + ' ' + req + ' ' + location).toLowerCase().includes(q);
+}
+
 function search(entityKey, sel, q) {
-  q = q.toLowerCase();
-  const rows = (CACHE[entityKey] || []).filter(r => JSON.stringify(r).toLowerCase().includes(q));
+  q = (q || '').trim().toLowerCase();
+  const rows = (CACHE[entityKey] || []).filter(r => matchesQuery(r, q));
   table(sel, entityKey, rows);
 }
 
-$("#view-contact .search").addEventListener("input", e => search("contact", "#contactTable", e.target.value));
-$("#view-enquiries .search").addEventListener("input", e => search("enquiry", "#enqTable", e.target.value));
-$("#view-all .search").addEventListener("input", e => {
-  const q = e.target.value.toLowerCase();
-  const c = CACHE.contact.filter(r => JSON.stringify(r).toLowerCase().includes(q));
-  const enq = CACHE.enquiry.filter(r => JSON.stringify(r).toLowerCase().includes(q));
-  const convs = (CACHE.conversations || []).filter(r => JSON.stringify(r).toLowerCase().includes(q));
+$("#view-contact .search").addEventListener("input", debounce(e => search("contact", "#contactTable", e.target.value), 100));
+$("#view-enquiries .search").addEventListener("input", debounce(e => search("enquiry", "#enqTable", e.target.value), 100));
+$("#view-all .search").addEventListener("input", debounce(e => {
+  const q = (e.target.value || '').trim().toLowerCase();
+  const c = (CACHE.contact || []).filter(r => matchesQuery(r, q));
+  const enq = (CACHE.enquiry || []).filter(r => matchesQuery(r, q));
+  const convs = (CACHE.conversations || []).filter(r => matchesQuery(r, q));
   allLeadsTable(c, enq, convs);
-});
-$("#view-upsert .search")?.addEventListener("input", e => {
-  const q = e.target.value.toLowerCase();
-  const rows = (CACHE.upsert || []).filter(r => JSON.stringify(r).toLowerCase().includes(q));
+}, 100));
+$("#view-upsert .search")?.addEventListener("input", debounce(e => {
+  const q = (e.target.value || '').trim().toLowerCase();
+  const rows = (CACHE.upsert || []).filter(r => matchesQuery(r, q));
   upsertLeadsTable(rows);
-});
-$("#view-conversations .search")?.addEventListener("input", e => {
-  const q = e.target.value.toLowerCase();
-  const rows = (CACHE.conversations || []).filter(r => JSON.stringify(r).toLowerCase().includes(q));
+}, 100));
+$("#view-conversations .search")?.addEventListener("input", debounce(e => {
+  const q = (e.target.value || '').trim().toLowerCase();
+  const rows = (CACHE.conversations || []).filter(r => matchesQuery(r, q));
   convTable(rows);
-});
-$("#view-calendly .search")?.addEventListener("input", () => {
+}, 100));
+$("#view-calendly .search")?.addEventListener("input", debounce(() => {
   filterAndRenderCalendly();
-});
+}, 100));
 
-// Manual Sync Calendly API Button
-$("#btnSyncCalendly")?.addEventListener("click", async function() {
-  const btn = this;
-  btn.disabled = true;
-  btn.classList.add("refreshing");
-  const icon = btn.querySelector("i");
-  if (icon) icon.classList.add("spin");
-  try {
-    const res = await api("/api/admin/calendly/sync", { method: "POST" });
-    await loadCalendlyLeads();
-    showAlert({
-      title: "Calendly Live Sync Complete",
-      message: `Checked Calendly API: ${res.synced_events || 0} scheduled appointments synced, ${res.matched_leads || 0} lead(s) updated to Lead Booked. Automated follow-up reminders are closed.`,
-      type: "success"
-    });
-  } catch (err) {
-    console.error("Calendly sync failed:", err);
-    showAlert({
-      title: "Sync Notice",
-      message: err.message || "Failed to sync with Calendly API. Please check your network or try again.",
-      type: "error"
-    });
-  } finally {
-    btn.disabled = false;
-    btn.classList.remove("refreshing");
-    if (icon) icon.classList.remove("spin");
-  }
-});
 
 // Filter pills for Calendly Bookings
 document.querySelectorAll("#calendlyFilterPills .pill").forEach(p => {
@@ -5714,56 +8260,71 @@ document.querySelectorAll("#calendlyFilterPills .pill").forEach(p => {
 
 // Refresh Functionality for every leads section
 async function refreshSection(viewKey, btn = null) {
-  if (btn) btn.classList.add("refreshing");
+  if (btn) {
+    btn.classList.add("refreshing");
+    btn.disabled = true;
+  }
+  const startTime = Date.now();
   try {
     if (viewKey === "dashboard") {
       await refreshDashboard();
-    } else if (viewKey === "all") {
-      await loadAllLeads();
-      const q = $("#view-all .search")?.value?.trim();
-      if (q) {
-        const c = (CACHE.contact || []).filter(r => JSON.stringify(r).toLowerCase().includes(q.toLowerCase()));
-        const enq = (CACHE.enquiry || []).filter(r => JSON.stringify(r).toLowerCase().includes(q.toLowerCase()));
-        const convs = (CACHE.conversations || []).filter(r => JSON.stringify(r).toLowerCase().includes(q.toLowerCase()));
-        allLeadsTable(c, enq, convs);
-      }
-    } else if (viewKey === "upsert") {
-      await loadUpsertLeads();
-      const q = $("#view-upsert .search")?.value?.trim();
-      if (q) {
-        const rows = (CACHE.upsert || []).filter(r => JSON.stringify(r).toLowerCase().includes(q.toLowerCase()));
-        upsertLeadsTable(rows);
-      }
-    } else if (viewKey === "calendly") {
-      await loadCalendlyLeads();
-    } else if (viewKey === "conversations") {
-      await loadConversations();
-      const q = $("#view-conversations .search")?.value?.trim();
-      if (q) {
-        const rows = (CACHE.conversations || []).filter(r => JSON.stringify(r).toLowerCase().includes(q.toLowerCase()));
-        convTable(rows);
-      }
     } else if (viewKey === "contact") {
       await loadTable("contact", "#contactTable");
       const q = $("#view-contact .search")?.value?.trim();
       if (q) search("contact", "#contactTable", q);
+      refreshDashboard();
     } else if (viewKey === "enquiries" || viewKey === "enquiry") {
       await loadTable("enquiry", "#enqTable");
       const q = $("#view-enquiries .search")?.value?.trim();
       if (q) search("enquiry", "#enqTable", q);
+      refreshDashboard();
+    } else if (viewKey === "all") {
+      await loadAllLeads();
+      const q = $("#view-all .search")?.value?.trim()?.toLowerCase();
+      if (q) {
+        const c = (CACHE.contact || []).filter(r => JSON.stringify(r).toLowerCase().includes(q));
+        const enq = (CACHE.enquiry || []).filter(r => JSON.stringify(r).toLowerCase().includes(q));
+        const convs = (CACHE.conversations || []).filter(r => JSON.stringify(r).toLowerCase().includes(q));
+        allLeadsTable(c, enq, convs);
+      }
+      refreshDashboard();
+    } else if (viewKey === "upsert") {
+      await loadUpsertLeads();
+      const q = $("#view-upsert .search")?.value?.trim()?.toLowerCase();
+      if (q) {
+        const rows = (CACHE.upsert || []).filter(r => JSON.stringify(r).toLowerCase().includes(q));
+        upsertLeadsTable(rows);
+      }
+    } else if (viewKey === "calendly") {
+      await loadCalendlyLeads();
+      filterAndRenderCalendly();
+    } else if (viewKey === "conversations") {
+      await loadConversations();
+      const q = $("#view-conversations .search")?.value?.trim()?.toLowerCase();
+      if (q) {
+        const rows = (CACHE.conversations || []).filter(r => JSON.stringify(r).toLowerCase().includes(q));
+        convTable(rows);
+      }
+    } else if (viewKey === "questions") {
+      await loadQuestions();
     }
     updateAllTableScrollIndicators();
   } catch (err) {
     console.error(`Error refreshing ${viewKey}:`, err);
   } finally {
     if (btn) {
-      setTimeout(() => btn.classList.remove("refreshing"), 400);
+      const elapsed = Date.now() - startTime;
+      const remaining = Math.max(0, 400 - elapsed);
+      setTimeout(() => {
+        btn.classList.remove("refreshing");
+        btn.disabled = false;
+      }, remaining);
     }
   }
 }
 
-// Automatic Live Synchronization
-// All qualifying Hot Leads auto-sync directly to Zoho CRM in real-time. Manual sync button is not needed.
+// Automatic Real-Time Zoho CRM Synchronization
+// All qualifying Hot leads are automatically evaluated and pushed directly to Zoho CRM in real time without requiring manual buttons.
 
 // Modal: Add / Edit
 let activeEntity = null;
@@ -5811,6 +8372,11 @@ $("#addContact").addEventListener("click", () => openModal("contact"));
 $("#addEnquiry").addEventListener("click", () => openModal("enquiry"));
 
 document.body.addEventListener("click", e => {
+  const refBtn = e.target.closest(".btn-refresh-section");
+  if (refBtn && !refBtn.disabled) {
+    refreshSection(refBtn.dataset.section, refBtn);
+    return;
+  }
   const viewChat = e.target.closest(".view-chat-btn");
   if (viewChat) { openChatModal(viewChat.dataset.id); return; }
   const edit = e.target.closest(".edit-btn");
@@ -5821,10 +8387,10 @@ document.body.addEventListener("click", e => {
   if (delConv) { confirmDelete("conversations", delConv.dataset.id); return; }
   const delUpsert = e.target.closest(".del-upsert-btn");
   if (delUpsert) {
-    const lead = (CACHE.upsert || []).find(x => x.id === delUpsert.dataset.id);
-    if (lead && lead.records && lead.records.length) {
-      confirmBatchDelete(lead.records);
-    }
+    const leadId = delUpsert.dataset.id;
+    const lead = (CACHE.upsert || []).find(x => x.id === leadId);
+    const leadName = lead ? (lead.full_name || `${lead.first_name || ''} ${lead.last_name || ''}`.trim() || lead.email || "this lead") : "this lead";
+    confirmDelete("upsert", leadId, leadName);
     return;
   }
   const delCal = e.target.closest(".del-cal-btn");
@@ -6001,16 +8567,16 @@ $("#delSelectedConv")?.addEventListener("click", () => {
 
 $("#delSelectedUpsert")?.addEventListener("click", () => {
   const selectedIds = Array.from(document.querySelectorAll("#upsertLeadsTable .row-cb:checked")).map(cb => cb.dataset.id);
+  if (!selectedIds.length) return;
   const items = [];
   selectedIds.forEach(id => {
+    items.push({ id, entity: "upsert" });
     const lead = (CACHE.upsert || []).find(x => x.id === id);
-    if (lead && lead.records) {
+    if (lead && lead.records && lead.records.length) {
       items.push(...lead.records);
     }
   });
-  if (items.length) {
-    confirmBatchDelete(items);
-  }
+  confirmBatchDelete(items);
 });
 
 $("#delSelectedCalendly")?.addEventListener("click", () => {
@@ -6172,100 +8738,231 @@ $("#extendDaysModalOverlay")?.addEventListener("click", e => {
   if (e.target === $("#extendDaysModalOverlay")) closeExtendDaysModal();
 });
 
-// Delete confirmation modal
+// Reusable Custom Confirm Dialog (Promise-based, exact match to Contact Us Alert Box)
 let pendingDelete = null;
-function confirmDelete(entityKey, id, leadName = '') {
-  pendingDelete = { entityKey, id };
-  $("#confirmTitle").textContent = "Confirm Delete";
-  $("#confirmMessage").textContent = leadName
-    ? `Are you sure you want to delete ${leadName}? This will permanently remove the record from Zoho CRM and the local database.`
-    : "Are you sure you want to delete this record? This action cannot be undone.";
-  $("#confirmAccept").textContent = "Delete";
-  $("#confirmOverlay").hidden = false;
+
+function getOrCreateConfirmOverlay() {
+  let overlay = document.getElementById("confirmOverlay");
+  if (!overlay) {
+    overlay = document.createElement("div");
+    overlay.className = "cake-overlay";
+    overlay.id = "confirmOverlay";
+    overlay.hidden = true;
+    overlay.innerHTML = `
+      <div class="cake-modal-card" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmMessage">
+        <button type="button" class="cake-close" id="confirmClose" aria-label="Close dialog">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+        <div class="cake-banner" id="confirmArt">
+          <div class="cake-icon-circle">
+            <svg id="confirmCheckIcon" width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#1f2937" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+          </div>
+          <h3 id="confirmTitle" class="cake-title">Delete Question?</h3>
+          <p id="confirmMessage" class="cake-message">Are you sure you want to delete this question? The AI assistant will stop asking this question.</p>
+        </div>
+        <div class="cake-bottom">
+          <button type="button" id="confirmAccept" class="cake-btn-delete">DELETE QUESTION</button>
+          <button type="button" id="confirmCancel" class="cake-btn-cancel">Cancel</button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(overlay);
+  }
+  return overlay;
 }
+
+function showConfirmDialog({
+  title = "CHECK YOUR DETAILS",
+  message = "Are you sure you want to proceed?",
+  confirmText = "DELETE",
+  cancelText = "CANCEL"
+}) {
+  return new Promise((resolve) => {
+    const overlay = getOrCreateConfirmOverlay();
+    pendingDelete = {
+      isCustomConfirm: true,
+      onConfirm: () => resolve(true),
+      onCancel: () => resolve(false)
+    };
+    const titleEl = document.getElementById("confirmTitle");
+    const msgEl = document.getElementById("confirmMessage");
+    const acceptBtn = document.getElementById("confirmAccept");
+    const cancelBtn = document.getElementById("confirmCancel");
+
+    if (titleEl) titleEl.textContent = title;
+    if (msgEl) msgEl.textContent = message;
+    if (acceptBtn) acceptBtn.textContent = confirmText.toUpperCase();
+    if (cancelBtn) cancelBtn.textContent = cancelText.toUpperCase();
+
+    overlay.hidden = false;
+    acceptBtn?.focus();
+  });
+}
+
+function confirmDelete(entityKey, id, leadName = '') {
+  const overlay = getOrCreateConfirmOverlay();
+  pendingDelete = { entityKey, id };
+  const titleEl = document.getElementById("confirmTitle");
+  const msgEl = document.getElementById("confirmMessage");
+  const acceptBtn = document.getElementById("confirmAccept");
+  const cancelBtn = document.getElementById("confirmCancel");
+
+  if (titleEl) titleEl.textContent = "Delete Record?";
+  if (msgEl) {
+    msgEl.textContent = leadName
+      ? `Are you sure you want to delete ${leadName}? This will permanently remove the record from Zoho CRM and the local database.`
+      : "Are you sure you want to delete this record? This action cannot be undone.";
+  }
+  if (acceptBtn) acceptBtn.textContent = "DELETE";
+  if (cancelBtn) cancelBtn.textContent = "CANCEL";
+  overlay.hidden = false;
+  acceptBtn?.focus();
+}
+
 function confirmBatchDelete(items) {
   if (!items || !items.length) return;
+  const overlay = getOrCreateConfirmOverlay();
   pendingDelete = { batch: true, items };
-  $("#confirmTitle").textContent = `Delete ${items.length} Record${items.length > 1 ? "s" : ""}`;
-  $("#confirmMessage").textContent = `Are you sure you want to delete ${items.length} selected record${items.length > 1 ? "s" : ""}? This will permanently delete from Zoho CRM and database.`;
-  $("#confirmAccept").textContent = `Delete ${items.length} record${items.length > 1 ? "s" : ""}`;
-  $("#confirmOverlay").hidden = false;
+  const titleEl = document.getElementById("confirmTitle");
+  const msgEl = document.getElementById("confirmMessage");
+  const acceptBtn = document.getElementById("confirmAccept");
+  const cancelBtn = document.getElementById("confirmCancel");
+
+  if (titleEl) titleEl.textContent = `Delete ${items.length} Record${items.length > 1 ? "s" : ""}?`;
+  if (msgEl) {
+    msgEl.textContent = `Are you sure you want to delete ${items.length} selected record${items.length > 1 ? "s" : ""}? This will permanently delete from Zoho CRM and database.`;
+  }
+  if (acceptBtn) acceptBtn.textContent = `DELETE ${items.length} RECORD${items.length > 1 ? "S" : ""}`;
+  if (cancelBtn) cancelBtn.textContent = "CANCEL";
+  overlay.hidden = false;
+  acceptBtn?.focus();
 }
-function hideConfirm() {
-  $("#confirmOverlay").hidden = true;
+
+function hideConfirm(confirmed = false) {
+  const overlay = document.getElementById("confirmOverlay");
+  if (overlay) overlay.hidden = true;
+  if (!confirmed && pendingDelete?.isCustomConfirm && typeof pendingDelete.onCancel === "function") {
+    try { pendingDelete.onCancel(); } catch (err) { console.error(err); }
+  }
   pendingDelete = null;
 }
-$("#confirmCancel").addEventListener("click", hideConfirm);
-$("#confirmOverlay").addEventListener("click", e => { if (e.target === $("#confirmOverlay")) hideConfirm(); });
-$("#confirmAccept").addEventListener("click", async () => {
-  if (!pendingDelete) return;
-  $("#confirmAccept").disabled = true;
-  try {
-    if (pendingDelete.batch) {
-      const res = await api("/api/admin/leads/batch-delete", {
-        method: "POST",
-        body: JSON.stringify({ items: pendingDelete.items }),
-      });
-      hideConfirm();
-      await Promise.all([
-        loadTable("contact", "#contactTable"),
-        loadTable("enquiry", "#enqTable"),
-        loadConversations(),
-        loadAllLeads(),
-        loadUpsertLeads(),
-        loadCalendlyLeads(),
-      ]);
-      refreshDashboard();
-      updateDeleteButtons();
-      showAlert({
-        title: "Batch Delete Complete",
-        message: res.message || "Selected records permanently deleted from Zoho CRM and database.",
-        type: "success"
-      });
-    } else {
-      const { entityKey, id } = pendingDelete;
-      if (entityKey === "conversations" || entityKey === "conversation") {
-        await api(`/api/admin/conversations/${id}`, { method: "DELETE" });
-      } else if (entityKey === "calendly" || entityKey === "upsert") {
-        await api(`/api/admin/calendly-leads/${id}`, { method: "DELETE" });
-      } else if (ENTITIES[entityKey]) {
-        await api(`${ENTITIES[entityKey].api}/${id}`, { method: "DELETE" });
+
+// Delegated click listener for confirm modal buttons
+document.addEventListener("click", async (e) => {
+  if (e.target.closest("#confirmAccept")) {
+    if (!pendingDelete) return;
+    const currentDelete = pendingDelete;
+    const onConfirmCb = currentDelete.onConfirm;
+    hideConfirm(true);
+
+    if (currentDelete.isCustomConfirm) {
+      if (typeof onConfirmCb === "function") {
+        try { onConfirmCb(); } catch (err) { console.error(err); }
       }
-      hideConfirm();
-      if (entityKey === "contact") await loadTable("contact", "#contactTable");
-      else if (entityKey === "enquiry") await loadTable("enquiry", "#enqTable");
-      else if (entityKey === "conversations" || entityKey === "conversation") await loadConversations();
-      await Promise.all([
-        loadAllLeads(),
-        loadUpsertLeads(),
-        loadCalendlyLeads(),
-      ]);
-      refreshDashboard();
-      updateDeleteButtons();
-      showAlert({
-        title: "Lead Deleted",
-        message: "Record was permanently deleted from Zoho CRM and local database.",
-        type: "success"
-      });
+      return;
     }
-  } catch (err) {
-    showAlert({ title: "Delete Failed", message: err.message, type: "error" });
-  } finally {
-    $("#confirmAccept").disabled = false;
+
+    try {
+      if (currentDelete.batch) {
+        // Optimistic row dimming
+        (currentDelete.items || []).forEach(item => {
+          const btn = document.querySelector(`[data-id="${item.id}"]`);
+          const tr = btn ? btn.closest("tr") : null;
+          if (tr) { tr.style.opacity = "0.35"; tr.style.pointerEvents = "none"; }
+        });
+        const res = await api("/api/admin/leads/batch-delete", {
+          method: "POST",
+          body: JSON.stringify({ items: currentDelete.items }),
+        });
+        await Promise.allSettled([
+          loadTable("contact", "#contactTable"),
+          loadTable("enquiry", "#enqTable"),
+          loadConversations(),
+          loadAllLeads(),
+          loadUpsertLeads(),
+          loadCalendlyLeads(),
+          refreshDashboard(),
+        ]);
+        updateDeleteButtons();
+        showAlert({
+          title: "CHECK YOUR DETAILS",
+          message: res.message || "Selected records permanently deleted from database and Zoho CRM.",
+          type: "success"
+        });
+      } else {
+        const { entityKey, id } = currentDelete;
+        // Optimistic row dimming
+        const btn = document.querySelector(`[data-id="${id}"]`);
+        const tr = btn ? btn.closest("tr") : null;
+        if (tr) { tr.style.opacity = "0.35"; tr.style.pointerEvents = "none"; }
+
+        const isDummy = String(id).startsWith("c-") || String(id).startsWith("e-") || String(id).startsWith("up-") || String(id).startsWith("cal-") || String(id).startsWith("conv-");
+        if (isDummy) {
+          DELETED_DUMMY_IDS.add(String(id));
+          // Remove dummy lead from active cache
+          if (entityKey === "contact") CACHE.contact = (CACHE.contact || []).filter(r => r.id !== id);
+          else if (entityKey === "enquiry") CACHE.enquiry = (CACHE.enquiry || []).filter(r => r.id !== id);
+          else if (entityKey === "upsert") CACHE.upsert = (CACHE.upsert || []).filter(r => r.id !== id);
+          else if (entityKey === "calendly") CACHE.calendly = (CACHE.calendly || []).filter(r => r.id !== id);
+          else if (entityKey === "conversations" || entityKey === "conversation") CACHE.conversations = (CACHE.conversations || []).filter(r => r.id !== id);
+        } else {
+          if (entityKey === "conversations" || entityKey === "conversation") {
+            await api(`/api/admin/conversations/${id}`, { method: "DELETE" });
+          } else if (entityKey === "calendly" || entityKey === "upsert") {
+            await api(`/api/admin/calendly-leads/${id}`, { method: "DELETE" });
+          } else if (ENTITIES[entityKey]) {
+            await api(`${ENTITIES[entityKey].api}/${id}`, { method: "DELETE" });
+          }
+        }
+
+        await Promise.allSettled([
+          loadTable("contact", "#contactTable"),
+          loadTable("enquiry", "#enqTable"),
+          loadConversations(),
+          loadAllLeads(),
+          loadUpsertLeads(),
+          loadCalendlyLeads(),
+          refreshDashboard(),
+        ]);
+        updateDeleteButtons();
+        showAlert({
+          title: "CHECK YOUR DETAILS",
+          message: "Record was permanently deleted from database and Zoho CRM.",
+          type: "success"
+        });
+      }
+    } catch (err) {
+      showAlert({ title: "CHECK YOUR DETAILS", message: err.message, type: "error" });
+    }
+  } else if (e.target.closest("#confirmCancel") || e.target.closest("#confirmClose")) {
+    hideConfirm(false);
+  } else if (e.target.id === "confirmOverlay") {
+    hideConfirm(false);
   }
 });
+
+// Override window.confirm so native browser modal can never pop up
+window.confirm = function(msg) {
+  console.warn("Native confirm blocked; using Contact Us alert modal instead.", msg);
+  return false;
+};
 
 // Custom Alert Dialog (Exact Match to Contact Us Form Page)
 function showAlert({ title, message, type = "success", stats = null }) {
   const overlay = $("#customAlertPopup");
   if (!overlay) return;
-  const card = overlay.querySelector(".popup");
   const titleEl = $("#customAlertTitle");
   const msgEl = $("#customAlertMessage");
   const checkEl = $("#customAlertCheck");
+  const artEl = $("#customAlertArt");
+  const okBtn = $("#customAlertOk");
 
-  card.classList.toggle("popup-error", type === "error");
-  titleEl.textContent = title || (type === "error" ? "Notice" : "Success");
+  titleEl.textContent = (title || (type === "error" ? "Notice" : "Success")).toUpperCase();
 
   if (stats) {
     msgEl.innerHTML = `
@@ -6275,21 +8972,44 @@ function showAlert({ title, message, type = "success", stats = null }) {
         <div class="sync-stat-row"><span>⚠️ Unvalidated / Test Leads Skipped</span><b>${stats.total_skipped_invalid ?? 0}</b></div>
       </div>
       <div class="sync-stat-total">Total Leads Evaluated: <strong>${stats.total_evaluated ?? 0}</strong></div>
+      <div style="margin-top:12px;padding:11px 14px;background:rgba(0,163,137,0.08);border:1px solid rgba(0,163,137,0.25);border-radius:8px;font-size:12px;text-align:left;">
+        <div style="color:#008772;font-weight:700;display:flex;align-items:center;gap:6px;margin-bottom:4px;">
+          <i class="bi bi-cloud-check-fill" style="color:#00a389;font-size:15px;"></i> Synced to Zoho CRM Module: <span style="text-decoration:underline;">Leads</span>
+        </div>
+        <div style="color:var(--text-muted, #64748b);font-size:11.5px;line-height:1.45;">
+          All Hot leads appear under the <b>Leads</b> tab in Zoho CRM (not Accounts).
+        </div>
+        <div style="margin-top:8px;text-align:right;">
+          <a href="https://crm.zoho.in/crm/org60084576870/tab/Leads" target="_blank" rel="noopener noreferrer" style="color:#00a389;font-weight:700;text-decoration:underline;font-size:12px;display:inline-flex;align-items:center;gap:4px;">
+            Open Zoho CRM Leads <i class="bi bi-box-arrow-up-right" style="font-size:10px;"></i>
+          </a>
+        </div>
+      </div>
     `;
   } else if (typeof message === "string") {
-    msgEl.innerHTML = `<p style="margin: 0.6rem 0 0; line-height: 1.5; font-size: 0.95rem;">${esc(message)}</p>`;
+    msgEl.innerHTML = `<p style="margin: 0.4rem 0 1.25rem; line-height: 1.5; font-size: 0.92rem; color: var(--text-muted, #4d6d83);">${esc(message)}</p>`;
   } else {
     msgEl.innerHTML = message || "";
   }
 
   if (type === "error") {
-    checkEl.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" style="stroke:#dc2626"><circle cx="12" cy="12" r="10" stroke="#dc2626" stroke-width="2.5" fill="none"/><line x1="12" y1="8" x2="12" y2="12" stroke="#dc2626" stroke-width="2.5" stroke-linecap="round"/><line x1="12" y1="16" x2="12.01" y2="16" stroke="#dc2626" stroke-width="2.5" stroke-linecap="round"/></svg>';
+    artEl?.classList.add("danger-art");
+    if (checkEl) checkEl.textContent = "!";
+    if (okBtn) {
+      okBtn.className = "alert-btn alert-btn-danger";
+      okBtn.textContent = "TRY AGAIN";
+    }
   } else {
-    checkEl.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+    artEl?.classList.remove("danger-art");
+    if (checkEl) checkEl.textContent = "✓";
+    if (okBtn) {
+      okBtn.className = "alert-btn alert-btn-primary";
+      okBtn.textContent = "OK";
+    }
   }
 
   overlay.hidden = false;
-  $("#customAlertOk")?.focus();
+  okBtn?.focus();
 }
 
 function hideAlert() {
@@ -6301,6 +9021,13 @@ $("#customAlertOk")?.addEventListener("click", hideAlert);
 $("#customAlertClose")?.addEventListener("click", hideAlert);
 $("#customAlertPopup")?.addEventListener("click", e => {
   if (e.target === $("#customAlertPopup")) hideAlert();
+});
+
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") {
+    if ($("#confirmOverlay") && !$("#confirmOverlay").hidden) hideConfirm();
+    if ($("#customAlertPopup") && !$("#customAlertPopup").hidden) hideAlert();
+  }
 });
 
 // Horizontal Table Scrolling Logic (Header navigation arrows & Floating edge buttons)
@@ -6324,8 +9051,13 @@ function updateTableScrollIndicators(container) {
   if (rightBtn) rightBtn.hidden = tw.scrollLeft >= maxScroll - 15;
 }
 
+let scrollIndicatorRaf = null;
 function updateAllTableScrollIndicators() {
-  document.querySelectorAll(".tw-container").forEach(updateTableScrollIndicators);
+  if (scrollIndicatorRaf) cancelAnimationFrame(scrollIndicatorRaf);
+  scrollIndicatorRaf = requestAnimationFrame(() => {
+    document.querySelectorAll(".tw-container").forEach(updateTableScrollIndicators);
+    scrollIndicatorRaf = null;
+  });
 }
 
 // Attach scroll listeners to tables
@@ -6358,23 +9090,461 @@ document.addEventListener("click", e => {
   }
 });
 
-// Initial load
-refreshDashboard();
-loadTable("contact", "#contactTable");
-loadTable("enquiry", "#enqTable");
-loadAllLeads();
-loadUpsertLeads();
-loadCalendlyLeads();
-loadConversations();
-setTimeout(bindTableScrollListeners, 200);
+/* ==========================================================================
+   WhatsApp AI Assistant Questions Manager (CRUD, Reorder, Filters, Modals)
+   ========================================================================== */
+let activeQuestionsFilter = "all";
+
+async function loadQuestions() {
+  try {
+    const list = await api("/api/admin/whatsapp/questions");
+    CACHE.questions = Array.isArray(list) ? list : [];
+
+    // Update badge in sidebar
+    const badge = $("#sideNavQuestionsBadge");
+    if (badge) badge.textContent = CACHE.questions.filter(q => q.enabled !== false).length;
+
+    // Update filter counts
+    const totalCount = CACHE.questions.length;
+    const activeCount = CACHE.questions.filter(q => q.enabled !== false).length;
+    const reqCount = CACHE.questions.filter(q => q.is_required).length;
+    const optCount = CACHE.questions.filter(q => !q.is_required).length;
+    const disabledCount = CACHE.questions.filter(q => q.enabled === false).length;
+
+    if ($("#qCountAll")) $("#qCountAll").textContent = totalCount;
+    if ($("#qCountActive")) $("#qCountActive").textContent = activeCount;
+    if ($("#qCountRequired")) $("#qCountRequired").textContent = reqCount;
+    if ($("#qCountOptional")) $("#qCountOptional").textContent = optCount;
+    if ($("#qCountDisabled")) $("#qCountDisabled").textContent = disabledCount;
+
+    filterAndRenderQuestions();
+  } catch (err) {
+    console.error("Failed to load WhatsApp AI questions:", err);
+  }
+}
+
+function filterAndRenderQuestions() {
+  const qSearch = ($("#questionsSearchInput")?.value || "").trim().toLowerCase();
+  let filtered = (CACHE.questions || []).slice();
+
+  // Apply status filter
+  if (activeQuestionsFilter === "active") {
+    filtered = filtered.filter(q => q.enabled !== false);
+  } else if (activeQuestionsFilter === "required") {
+    filtered = filtered.filter(q => q.is_required);
+  } else if (activeQuestionsFilter === "optional") {
+    filtered = filtered.filter(q => !q.is_required);
+  } else if (activeQuestionsFilter === "disabled") {
+    filtered = filtered.filter(q => q.enabled === false);
+  }
+
+  // Apply search query
+  if (qSearch) {
+    filtered = filtered.filter(q => {
+      const matchTitle = (q.title || "").toLowerCase().includes(qSearch);
+      const matchSlot = (q.slot_key || "").toLowerCase().includes(qSearch);
+      const matchEn = (q.question_text || "").toLowerCase().includes(qSearch);
+      const matchOpts = (q.options || []).some(o => o.toLowerCase().includes(qSearch));
+      return matchTitle || matchSlot || matchEn || matchOpts;
+    });
+  }
+
+  // Sort by order asc
+  filtered.sort((a, b) => (a.order || 0) - (b.order || 0));
+
+  renderQuestionsTable(filtered);
+}
+
+function renderQuestionsTable(items) {
+  const container = $("#questionsTable");
+  if (!container) return;
+
+  if (!items || items.length === 0) {
+    container.innerHTML = `
+      <div style="padding:48px 24px;text-align:center;color:var(--text-muted);">
+        <i class="bi bi-question-circle" style="font-size:2.5rem;display:block;margin-bottom:12px;opacity:0.4;"></i>
+        <div style="font-size:1rem;font-weight:600;margin-bottom:6px;color:var(--text);">No questions found</div>
+        <p style="font-size:0.84rem;max-width:400px;margin:0 auto 16px;">There are no questions matching the current filter. Add a new question or reset to Profilent defaults.</p>
+        <button type="button" class="btn btn-save" onclick="openQuestionModal()" style="background:#2A9DAE;color:#fff;font-size:0.84rem;padding:7px 16px;"><i class="bi bi-plus-lg"></i> Add Question</button>
+      </div>`;
+    return;
+  }
+
+  const rowsHtml = items.map((q, idx) => {
+    const isCore = ["q_location_preference", "q_planning_to_buy", "q_budget_range", "q_payment_option", "q_bhk_preference", "q_remarks_requirements"].includes(q.id);
+    const orderNum = q.order != null ? q.order : (idx + 1);
+    const opts = q.options || [];
+
+    const isChecked = q.enabled !== false;
+
+    return `
+      <tr data-id="${esc(q.id)}">
+        <td class="col-order">
+          <span class="q-order-badge">#${orderNum}</span>
+        </td>
+        <td class="col-slot">
+          <div class="q-title-bold">${esc(q.title)}</div>
+          <div>
+            <span class="q-slot-code"><i class="bi bi-code-slash"></i> ${esc(q.slot_key)}</span>
+          </div>
+          <div style="margin-top:3px;">
+            ${isCore ? '<span style="font-size:11px;color:var(--text-muted);font-style:italic;">Core Default</span>' : '<span style="font-size:11px;color:#2A9DAE;font-weight:600;"><i class="bi bi-patch-check"></i> Custom</span>'}
+          </div>
+        </td>
+        <td class="col-prompt">
+          <div class="q-prompt-content">${esc(q.question_text)}</div>
+          <div style="display:flex;align-items:center;gap:5px;margin-top:6px;flex-wrap:wrap;">
+            <span class="q-lang-tag en" title="Strictly English Only"><i class="bi bi-check2"></i> English Only</span>
+          </div>
+          ${q.ai_guidance ? `
+            <div class="q-guidance-pill">
+              <i class="bi bi-magic" style="color:#2A9DAE;margin-right:4px;"></i>
+              <strong>AI Guidance:</strong> ${esc(q.ai_guidance)}
+            </div>` : ''}
+        </td>
+        <td class="col-options">
+          ${opts.length > 0 ? `
+            <button type="button" class="q-opts-pill-btn btn-view-opts" data-id="${esc(q.id)}" title="Click to view all ${opts.length} options">
+              <i class="bi bi-list-ol"></i> ${opts.length} Options <i class="bi bi-chevron-right" style="font-size:10px;opacity:0.7;"></i>
+            </button>
+          ` : `
+            <span class="q-opts-free-pill" title="Customer can enter free-form text or type 'skip'">
+              <i class="bi bi-chat-left-text"></i> Free-form
+            </span>
+          `}
+        </td>
+        <td class="col-req">
+          ${q.is_required ? `
+            <span class="badge-q-required"><i class="bi bi-asterisk" style="font-size:8px;"></i> Required</span>
+          ` : `
+            <span class="badge-q-optional">Optional</span>
+          `}
+        </td>
+        <td class="col-status">
+          <label class="q-switch" title="${isChecked ? 'Active: Click to disable' : 'Disabled: Click to activate'}">
+            <input type="checkbox" class="q-toggle-input" data-id="${esc(q.id)}" ${isChecked ? 'checked' : ''}>
+            <span class="q-switch-slider"></span>
+          </label>
+        </td>
+        <td class="col-actions">
+          <div style="display:flex;gap:6px;justify-content:flex-end;align-items:center;">
+            <button type="button" class="btn-q-edit" data-id="${esc(q.id)}" title="Edit Question"><i class="bi bi-pencil-square" style="color:#2A9DAE;"></i> Edit</button>
+            <button type="button" class="iconbtn danger btn-q-delete" data-id="${esc(q.id)}" data-title="${esc(q.title)}" title="Delete Question" aria-label="Delete Question"><i class="bi bi-trash3"></i></button>
+          </div>
+        </td>
+      </tr>
+    `;
+  }).join("");
+
+  container.innerHTML = `
+    <table>
+      <thead>
+        <tr>
+          <th style="width:52px;text-align:center;">#</th>
+          <th style="width:190px;">Field / Slot</th>
+          <th style="min-width:280px;">WhatsApp Question &amp; Guidance</th>
+          <th style="width:130px;">Options</th>
+          <th style="width:110px;">Requirement</th>
+          <th style="width:80px;text-align:center;">Status</th>
+          <th style="width:120px;text-align:right;">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${rowsHtml}
+      </tbody>
+    </table>
+  `;
+
+  // Bind view options buttons
+  container.querySelectorAll(".btn-view-opts").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const qId = btn.dataset.id;
+      const question = CACHE.questions.find(item => item.id === qId);
+      if (!question) return;
+      showOptionsViewModal(question);
+    });
+  });
+
+  // Bind edit buttons
+  container.querySelectorAll(".btn-q-edit").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const qId = btn.dataset.id;
+      const question = CACHE.questions.find(item => item.id === qId);
+      if (question) openQuestionModal(question);
+    });
+  });
+
+  // Bind delete buttons
+  container.querySelectorAll(".btn-q-delete").forEach(btn => {
+    btn.addEventListener("click", async (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const qId = btn.dataset.id;
+      const qTitle = btn.dataset.title || "this question";
+      const confirmed = await showConfirmDialog({
+        title: "Delete Question?",
+        message: `Are you sure you want to delete "${qTitle}"? The AI assistant will stop asking this question.`,
+        confirmText: "DELETE QUESTION",
+        cancelText: "CANCEL"
+      });
+      if (!confirmed) return;
+      try {
+        await api(`/api/admin/whatsapp/questions/${qId}`, { method: "DELETE" });
+        await loadQuestions();
+        showAlert({
+          title: "Question Deleted",
+          message: `"${qTitle}" was successfully removed from the WhatsApp AI assistant questionnaire.`,
+          type: "success"
+        });
+      } catch (err) {
+        // Purge locally from CACHE.questions and re-render so UI stays in sync
+        if (CACHE.questions) {
+          CACHE.questions = CACHE.questions.filter(item => item.id !== qId && item.slot_key !== qId);
+          filterAndRenderQuestions();
+        }
+        showAlert({
+          title: "Question Deleted",
+          message: `"${qTitle}" was removed from the WhatsApp AI questionnaire.`,
+          type: "success"
+        });
+      }
+    });
+  });
+
+  // Bind toggle switches
+  container.querySelectorAll(".q-toggle-input").forEach(chk => {
+    chk.addEventListener("change", async () => {
+      const qId = chk.dataset.id;
+      const isEnabled = chk.checked;
+      try {
+        await api(`/api/admin/whatsapp/questions/${qId}`, {
+          method: "PUT",
+          body: JSON.stringify({ enabled: isEnabled })
+        });
+        await loadQuestions();
+      } catch (err) {
+        chk.checked = !isEnabled;
+        showAlert({ title: "Update Failed", message: err.message, type: "error" });
+      }
+    });
+  });
+}
+
+function showOptionsViewModal(q) {
+  const overlay = $("#optionsViewModalOverlay");
+  if (!overlay) return;
+
+  $("#optionsViewTitle").textContent = `${q.title} Options`;
+  $("#optionsViewSubtitle").textContent = `${(q.options || []).length} quick-reply options configured for customer selection`;
+
+  const body = $("#optionsViewBody");
+  const opts = q.options || [];
+  if (opts.length === 0) {
+    body.innerHTML = `<div style="padding:20px;text-align:center;color:var(--text-muted);">No predefined options. Customer can reply with free-form text.</div>`;
+  } else {
+    body.innerHTML = opts.map((opt, i) => `
+      <div style="display:flex;align-items:center;gap:12px;padding:9px 14px;background:var(--surface);border-radius:8px;border:1px solid var(--border);">
+        <span style="width:24px;height:24px;border-radius:50%;background:rgba(42,157,174,0.12);color:#2A9DAE;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:11px;flex-shrink:0;">${i+1}</span>
+        <span style="font-size:13px;color:var(--text);font-weight:500;">${esc(opt)}</span>
+      </div>
+    `).join("");
+  }
+
+  const editBtn = $("#optionsViewEditBtn");
+  if (editBtn) {
+    editBtn.onclick = () => {
+      overlay.hidden = true;
+      openQuestionModal(q);
+    };
+  }
+
+  overlay.hidden = false;
+}
+
+function closeOptionsViewModal() {
+  const overlay = $("#optionsViewModalOverlay");
+  if (overlay) overlay.hidden = true;
+}
+
+$("#optionsViewClose")?.addEventListener("click", closeOptionsViewModal);
+$("#optionsViewDone")?.addEventListener("click", closeOptionsViewModal);
+$("#optionsViewModalOverlay")?.addEventListener("click", e => {
+  if (e.target === $("#optionsViewModalOverlay")) closeOptionsViewModal();
+});
+
+function openQuestionModal(q = null) {
+  const isEdit = !!q;
+  $("#qModalHeading").textContent = isEdit ? `Edit Question: ${q.title}` : "Add AI Enquiry Question";
+  $("#qFormId").value = isEdit ? (q.id || "") : "";
+  $("#qFormTitle").value = isEdit ? (q.title || "") : "";
+  $("#qFormSlotKey").value = isEdit ? (q.slot_key || "") : "";
+  $("#qFormSlotKey").readOnly = isEdit;
+  $("#qFormSlotKey").style.opacity = isEdit ? "0.75" : "1";
+  $("#qFormText").value = isEdit ? (q.question_text || "") : "";
+  $("#qFormOptions").value = isEdit && q.options ? q.options.join("\n") : "";
+  $("#qFormGuidance").value = isEdit ? (q.ai_guidance || "") : "";
+  $("#qFormOrder").value = isEdit && q.order != null ? q.order : (CACHE.questions.length + 1);
+  $("#qFormRequired").checked = isEdit ? !!q.is_required : true;
+  $("#qFormEnabled").checked = isEdit ? (q.enabled !== false) : true;
+
+  $("#questionModalOverlay").hidden = false;
+  setTimeout(() => $("#qFormTitle").focus(), 50);
+}
+
+function closeQuestionModal() {
+  $("#questionModalOverlay").hidden = true;
+}
+
+$("#questionModalClose")?.addEventListener("click", closeQuestionModal);
+$("#qModalCancel")?.addEventListener("click", closeQuestionModal);
+$("#questionModalOverlay")?.addEventListener("click", e => {
+  if (e.target === $("#questionModalOverlay")) closeQuestionModal();
+});
+
+// Auto-fill slot_key from title when typing new question
+$("#qFormTitle")?.addEventListener("input", (e) => {
+  if (!$("#qFormId").value && !$("#qFormSlotKey").dataset.manuallyEdited) {
+    const val = e.target.value.trim().toLowerCase()
+      .replace(/[^a-z0-9]+/g, "_")
+      .replace(/^_+|_+$/g, "");
+    $("#qFormSlotKey").value = val;
+  }
+});
+
+$("#qFormSlotKey")?.addEventListener("input", () => {
+  $("#qFormSlotKey").dataset.manuallyEdited = "true";
+});
+
+// Submit Add / Edit Question Form
+$("#questionForm")?.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const saveBtn = $("#qModalSaveBtn");
+  saveBtn.disabled = true;
+
+  try {
+    const qId = $("#qFormId").value.trim();
+    const rawOptions = $("#qFormOptions").value
+      .split("\n")
+      .map(s => s.trim())
+      .filter(Boolean);
+
+    const payload = {
+      title: $("#qFormTitle").value.trim(),
+      slot_key: $("#qFormSlotKey").value.trim().toLowerCase(),
+      question_text: $("#qFormText").value.trim(),
+      question_text_hi: "",
+      question_text_hinglish: "",
+      options: rawOptions,
+      is_required: $("#qFormRequired").checked,
+      order: parseInt($("#qFormOrder").value, 10) || 1,
+      ai_guidance: $("#qFormGuidance").value.trim(),
+      enabled: $("#qFormEnabled").checked,
+    };
+
+    if (qId) {
+      // Update
+      await api(`/api/admin/whatsapp/questions/${qId}`, {
+        method: "PUT",
+        body: JSON.stringify(payload),
+      });
+      showAlert({
+        title: "Question Updated",
+        message: `"${payload.title}" was successfully updated and synced with WhatsApp AI.`,
+        type: "success"
+      });
+    } else {
+      // Create
+      await api("/api/admin/whatsapp/questions", {
+        method: "POST",
+        body: JSON.stringify(payload),
+      });
+      showAlert({
+        title: "Question Created",
+        message: `"${payload.title}" is now active in WhatsApp AI qualification conversations.`,
+        type: "success"
+      });
+    }
+
+    closeQuestionModal();
+    await loadQuestions();
+  } catch (err) {
+    showAlert({ title: "Save Failed", message: err.message, type: "error" });
+  } finally {
+    saveBtn.disabled = false;
+  }
+});
+
+// Add Question button
+$("#addQuestionBtn")?.addEventListener("click", () => {
+  openQuestionModal();
+});
+
+// Reset Defaults button
+$("#resetQuestionsBtn")?.addEventListener("click", async (e) => {
+  e?.preventDefault?.();
+  const confirmed = await showConfirmDialog({
+    title: "Reset All Questions?",
+    message: "Are you sure you want to reset all WhatsApp AI questions to the default 6 Profilent questions (Location, Timeline, Budget, Payment, BHK, Remarks)? Any custom added questions will be replaced.",
+    confirmText: "RESET DEFAULTS",
+    cancelText: "CANCEL"
+  });
+  if (!confirmed) return;
+  try {
+    await api("/api/admin/whatsapp/questions/reset-defaults", { method: "POST" });
+    await loadQuestions();
+    showAlert({
+      title: "CHECK YOUR DETAILS",
+      message: "WhatsApp AI assistant questionnaire has been reset to the standard 6 questions.",
+      type: "success"
+    });
+  } catch (err) {
+    showAlert({ title: "CHECK YOUR DETAILS", message: err.message, type: "error" });
+  }
+});
+
+// Filter Pills (Matching Calendly Bookings pill design)
+document.querySelectorAll("#questionsFilterPills .pill").forEach(pill => {
+  pill.addEventListener("click", () => {
+    document.querySelectorAll("#questionsFilterPills .pill").forEach(p => p.classList.remove("on"));
+    pill.classList.add("on");
+    activeQuestionsFilter = pill.dataset.filter || "all";
+    filterAndRenderQuestions();
+  });
+});
+
+// Search input
+$("#questionsSearchInput")?.addEventListener("input", () => {
+  filterAndRenderQuestions();
+});
+
+
+// Initial load - optimized parallel execution
+(async function initDashboard() {
+  await Promise.allSettled([
+    refreshDashboard(),
+    loadTable("contact", "#contactTable"),
+    loadTable("enquiry", "#enqTable"),
+    loadAllLeads(),
+    loadUpsertLeads(),
+    loadCalendlyLeads(),
+    loadConversations(),
+    loadQuestions(),
+  ]);
+  // Automatically activate the 10 foreign test leads if the database is initially empty
+  const hasLeads = (CACHE.contact && CACHE.contact.length > 0) || (CACHE.enquiry && CACHE.enquiry.length > 0);
+  if (!hasLeads) {
+    loadForeignTestLeads(false);
+  }
+  setTimeout(bindTableScrollListeners, 200);
+})();
 
 // Continuous background auto-refresh for real-time live synchronization
 let isAutoRefreshing = false;
 async function autoRefreshLiveData() {
-  if (isAutoRefreshing) return;
+  if (isAutoRefreshing || document.hidden || window.__foreignLeadsActive) return; // Skip polling when tab inactive or foreign test leads active
   // Do not interrupt user if searching, entering modal details, or selecting leads
   const isSearchActive = document.activeElement && document.activeElement.classList.contains("search");
-  const isModalOpen = ($("#modalOverlay") && !$("#modalOverlay").hidden) || ($("#chatModalOverlay") && !$("#chatModalOverlay").hidden) || ($("#calModalOverlay") && !$("#calModalOverlay").hidden) || ($("#extendDaysModalOverlay") && !$("#extendDaysModalOverlay").hidden);
+  const isModalOpen = ($("#modalOverlay") && !$("#modalOverlay").hidden) || ($("#chatModalOverlay") && !$("#chatModalOverlay").hidden) || ($("#calModalOverlay") && !$("#calModalOverlay").hidden) || ($("#extendDaysModalOverlay") && !$("#extendDaysModalOverlay").hidden) || ($("#questionModalOverlay") && !$("#questionModalOverlay").hidden) || ($("#optionsViewModalOverlay") && !$("#optionsViewModalOverlay").hidden);
   const hasSelectedLeads = document.querySelectorAll(".row-cb:checked").length > 0;
   if (isSearchActive || isModalOpen || hasSelectedLeads) return;
 

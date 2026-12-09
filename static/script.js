@@ -15,6 +15,8 @@ function hideErrorPopup() {
 }
 const errorRetryBtn = document.getElementById("errorRetry");
 if (errorRetryBtn) errorRetryBtn.addEventListener("click", hideErrorPopup);
+const errorCloseBtn = document.getElementById("errorClose");
+if (errorCloseBtn) errorCloseBtn.addEventListener("click", hideErrorPopup);
 if (errorPopup) {
   errorPopup.addEventListener("click", (e) => { if (e.target === errorPopup) hideErrorPopup(); });
 }
@@ -24,10 +26,10 @@ document.addEventListener("keydown", (e) => {
   }
 });
 
-// Ensure WhatsApp consent checkbox is checked by default
+// Ensure WhatsApp consent checkbox is unchecked by default
 function resetOptInCheckbox() {
   const optIn = document.getElementById("whatsapp_opt_in");
-  if (optIn) optIn.checked = true;
+  if (optIn) optIn.checked = false;
 }
 resetOptInCheckbox();
 window.addEventListener("pageshow", resetOptInCheckbox);
@@ -71,10 +73,13 @@ function presentApiError(data, status) {
     : "We could not send your enquiry right now. Please try again in a moment.";
 }
 
-function showError(message) {
+function showError(message, title = "CHECK YOUR DETAILS", field = null) {
+  const errorTitle = document.getElementById("errorTitle");
+  if (errorTitle) errorTitle.textContent = title;
   errorMessage.textContent = message;
+  fieldToFocusAfterError = field;
   errorPopup.hidden = false;
-  document.getElementById("errorRetry").focus();
+  document.getElementById("errorRetry")?.focus();
 }
 
 // Clean accidental stray quotes/backticks on blur and validate lowercase email
@@ -131,7 +136,7 @@ form.addEventListener("submit", async (e) => {
       } else if (firstInvalid.name === "PhoneNumber" || firstInvalid.name === "contact_number") {
         msg = "Please enter your mobile phone number.";
       }
-      showError(msg, "CHECK YOUR DETAILS");
+      showError(msg, "CHECK YOUR DETAILS", firstInvalid);
     }
     return;
   }
@@ -204,9 +209,9 @@ form.addEventListener("submit", async (e) => {
 
   const reqValue = (rawPayload.requirement || rawPayload["What’s on your mind?"] || form.querySelector("textarea")?.value || "").trim();
 
-  // Automatic WhatsApp opt-in (checkbox removed as form redirects to WhatsApp automatically)
+  // WhatsApp opt-in checkbox
   const optInEl = form.elements.namedItem("whatsapp_opt_in") || document.getElementById("whatsapp_opt_in");
-  const whatsappOptIn = optInEl ? Boolean(optInEl.checked) : true;
+  const whatsappOptIn = optInEl ? Boolean(optInEl.checked) : false;
 
   const payload = {
     first_name: fn,
